@@ -334,13 +334,45 @@ const gallery: ImageType[] = [
   },
   // Example clip entries - you can add your real clips here later
   {
-    src: "/videos/sample1.mp4",
+    src: "./clips/vid1.mp4",
     alt: "Sample video clip",
     date: "January 1, 2023",
-    description: "A beautiful moment captured in motion",
+    description: "A sample video clip for demonstration purposes.", // Add a description
     category: "clips",
     type: 'video'
-  }
+  },
+  {
+    src: "./clips/vid2.mp4",
+    alt: "Sample video clip",
+    date: "January 1, 2023",
+    description: "A sample video clip for demonstration purposes.", // Add a description
+    category: "clips",
+    type: 'video'
+  },
+  {
+    src: "./clips/vid3.mp4",
+    alt: "Sample video clip",
+    date: "January 1, 2023",
+    description: "A sample video clip for demonstration purposes.", // Add a description
+    category: "clips",
+    type: 'video'
+  },
+  {
+    src: "./clips/vid4.mp4",
+    alt: "Sample video clip",
+    date: "January 1, 2023",
+    description: "A sample video clip for demonstration purposes.", // Add a description
+    category: "clips",
+    type: 'video'
+  },
+  {
+    src: "./clips/vid5.mp4",
+    alt: "Sample video clip",
+    date: "January 1, 2023",
+    description: "A sample video clip for demonstration purposes.", // Add a description
+    category: "clips",
+    type: 'video'
+  },
 ]
 
 // Sort items once outside component to prevent recreation on each render

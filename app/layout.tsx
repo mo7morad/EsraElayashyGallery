@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Esra Elayshy's Gallery",
   icons: {
     icon: [
-      { url: '/esraa-favicon.svg', type: 'image/svg+xml' }
+      { url: './esraa-favicon.svg', type: 'image/svg+xml' }
     ]
   }
 }
@@ -24,7 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/esraa-favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="./esraa-favicon.svg" type="image/svg+xml" />
       </head>
       <body className={inter.className}>
         <ThemeProvider
