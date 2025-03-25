@@ -340,7 +340,7 @@ const gallery: ImageType[] = [
     src: "./clips/starrynight.mp4",
     alt: "Starry Night 🌌\nWhat is done in love is done well ! 💙",
     date: "May 6, 2021",
-    description: "Starry Night\nWhat is done in love is done well ! 💙",
+    description: "Starry Night 🌌\nWhat is done in love is done well ! 💙",
     category: "clips",
     type: 'video'
   },
@@ -353,9 +353,9 @@ const gallery: ImageType[] = [
     type: 'video'
   },
   {
-    src: "./clips/brain-heart.mp4",
+    src: "./clips/brheart.mp4",
     alt: "One of my favorite sketches ✨💜",
-    date: "January 1, 2023",
+    date: "May 14, 2021",
     description: "One of my favorite sketches ✨💜",
     category: "clips",
     type: 'video'
