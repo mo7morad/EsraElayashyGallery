@@ -321,19 +321,21 @@ const gallery: ImageType[] = [
     date: "January 31, 2018",
     description: "ببطء.. لكن بثبات وبنفس الطريقة التي يحول بها الخريف شكل الغابة، حولتني آلاف التغييرات الصغيرة إلى شخص آخر  🍂",
     category: "Category Placeholder",
-    isArabic: true
+    isArabic: true,
+    type: 'image'
   },
   {
     src: "/images/6_facebook@21_June_2019.jpg",
     alt: "Placeholder",
     date: "June 21, 2019",
     description: "Bound by heart, held by hands, and nurtured like a rose. 🌺🫀",
-    category: "Category Placeholder"
+    category: "Category Placeholder",
+    type: 'image'
   },
 ]
 
 // Sort images once outside component
-const sortedImages = [...images].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+const sortedImages = [...gallery].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 
 // Get unique categories once
 const uniqueCategories = ['all', ...Array.from(new Set(sortedImages.map(img => img.category.toLowerCase())))]
