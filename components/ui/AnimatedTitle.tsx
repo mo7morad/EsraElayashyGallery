@@ -65,12 +65,12 @@ export function AnimatedTitle({ text, subtitle }: AnimatedTitleProps) {
       initial="hidden"
       animate="visible"
     >
-      <motion.h1 className="text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500">
+      <motion.h1 className="flex flex-row flex-wrap justify-center text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500">
         {text.split("").map((letter, index) => (
           <motion.span
             key={index}
             variants={letterVariants}
-            className="inline-block"
+            className="inline-block whitespace-nowrap"
           >
             {letter === " " ? "\u00A0" : letter}
           </motion.span>
@@ -86,4 +86,4 @@ export function AnimatedTitle({ text, subtitle }: AnimatedTitleProps) {
       )}
     </motion.div>
   )
-} 
+}
