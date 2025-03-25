@@ -4,12 +4,21 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  cursor: none !important;
+@media (hover: hover) {
+  * {
+    cursor: none !important;
+  }
+
+  a, button, [role="button"] {
+    cursor: none !important;
+  }
 }
 
-a, button, [role="button"] {
-  cursor: none !important;
+/* For touch devices, use default cursor behavior */
+@media (hover: none) {
+  * {
+    cursor: auto;
+  }
 }
 
 body {
