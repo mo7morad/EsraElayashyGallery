@@ -338,7 +338,7 @@ const gallery: ImageType[] = [
   // Example clip entries - you can add your real clips here later
   {
     src: "./clips/starrynight.mp4",
-    alt: "Starry Night\nWhat is done in love is done well ! 💙",
+    alt: "Starry Night 🌌\nWhat is done in love is done well ! 💙",
     date: "May 6, 2021",
     description: "Starry Night\nWhat is done in love is done well ! 💙",
     category: "clips",
@@ -377,7 +377,7 @@ const gallery: ImageType[] = [
     type: 'video'
   },
   {
-    src: "./clips/collection.mp4",
+    src: "./clips/musuem.mp4",
     alt: "A visit to a museum is a search for beauty , truth , and meaning in our lives Go to museums as often as u can ✨\n— Maira Kalman\n📍Egyptian museum 🇪🇬",
     date: "January 19, 2022",
     description: "A visit to a museum is a search for beauty , truth , and meaning in our lives Go to museums as often as u can ✨\n— Maira Kalman\n📍Egyptian museum 🇪🇬", 
