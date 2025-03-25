@@ -649,30 +649,81 @@ export function ModernDarkArtGalleryComponent() {
       </header>
 
       <div className="container mx-auto px-4 mb-8">
-        {/* Beautiful category toggle */}
+        {/* Beautiful category toggle with enhanced hover effects */}
         <div className="mb-12 flex justify-center">
-          <div className="p-1 bg-gray-800/60 rounded-2xl backdrop-blur shadow-xl flex">
+          <div className="p-1 bg-gray-800/60 rounded-2xl backdrop-blur shadow-xl flex relative overflow-hidden">
+            <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_50%_120%,#ec4899,#8b5cf6,#60a5fa)]"></div>
             {categories.map((category) => (
               <motion.button
                 key={category.id}
                 onClick={() => setFilter(category.id as "paintings" | "clips")}
                 className={cn(
-                  "relative py-3 px-6 rounded-xl font-medium text-base min-w-[160px] flex items-center justify-center gap-2 transition-all duration-500",
+                  "relative py-3 px-6 rounded-xl font-medium text-base min-w-[160px] flex items-center justify-center gap-2 transition-all duration-500 overflow-hidden",
                   filter === category.id 
                     ? "text-white" 
                     : "text-gray-400 hover:text-gray-200"
                 )}
-                whileHover={{ scale: 1.03 }}
+                whileHover={{ 
+                  scale: 1.03,
+                  transition: { duration: 0.2 }
+                }}
                 whileTap={{ scale: 0.98 }}
               >
-                {filter === category.id && (
+                {filter === category.id ? (
                   <motion.div
                     layoutId="activeCategory"
                     className="absolute inset-0 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 rounded-xl"
                     initial={false}
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
+                ) : (
+                  <motion.div 
+                    className="absolute inset-0 opacity-0 bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-blue-500/20 rounded-xl"
+                    initial={{ opacity: 0 }}
+                    whileHover={{ 
+                      opacity: 1,
+                      boxShadow: "0 0 15px rgba(236, 72, 153, 0.3)"
+                    }}
+                    transition={{ duration: 0.3 }}
+                  />
                 )}
+                
+                {/* Sparkle effect on hover */}
+                <motion.div
+                  className="absolute inset-0 pointer-events-none"
+                  initial={{ opacity: 0 }}
+                  whileHover={{ opacity: 1 }}
+                >
+                  {[...Array(5)].map((_, i) => (
+                    <motion.div
+                      key={i}
+                      className="absolute h-1 w-1 rounded-full bg-white"
+                      initial={{ 
+                        x: "50%", 
+                        y: "50%", 
+                        scale: 0,
+                        opacity: 0
+                      }}
+                      whileHover={{
+                        x: ["50%", `${Math.random() * 100}%`],
+                        y: ["50%", `${Math.random() * 100}%`],
+                        scale: [0, Math.random() * 2 + 1],
+                        opacity: [0, 0.8, 0],
+                        transition: {
+                          duration: Math.random() * 1 + 1,
+                          repeat: Infinity,
+                          repeatType: "loop",
+                          ease: "easeInOut"
+                        }
+                      }}
+                      style={{
+                        top: `${Math.random() * 100}%`,
+                        left: `${Math.random() * 100}%`,
+                      }}
+                    />
+                  ))}
+                </motion.div>
+                
                 <span className="relative z-10 flex items-center gap-2">
                   {category.icon}
                   {category.label}

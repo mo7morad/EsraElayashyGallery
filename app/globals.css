@@ -669,19 +669,35 @@ body {
   animation: imageLoadingPulse 1.5s ease-in-out infinite;
 }
 
-@keyframes imageLoadingPulse {
-  0% { opacity: 0.5; }
-  50% { opacity: 0.8; }
-  100% { opacity: 0.5; }
+/* Add these cursor styles at the end of your file */
+@keyframes cursorPulse {
+  0% {
+    transform: rotate(45deg) scale(1);
+    box-shadow: 0 0 5px rgba(236, 72, 153, 0.5);
+  }
+  50% {
+    transform: rotate(45deg) scale(1.1);
+    box-shadow: 0 0 10px rgba(236, 72, 153, 0.7), 0 0 15px rgba(139, 92, 246, 0.5);
+  }
+  100% {
+    transform: rotate(45deg) scale(1);
+    box-shadow: 0 0 5px rgba(236, 72, 153, 0.5);
+  }
 }
 
-.rtl {
-  direction: rtl;
-  text-align: right;
+@media (hover: hover) {
+  * {
+    cursor: none !important;
+  }
+
+  a, button, [role="button"] {
+    cursor: none !important;
+  }
 }
 
-@media (max-width: 640px) {
-  .flex-col-reverse-mobile {
-    flex-direction: column-reverse;
+/* For touch devices, use default cursor behavior */
+@media (hover: none) {
+  * {
+    cursor: auto;
   }
 }
