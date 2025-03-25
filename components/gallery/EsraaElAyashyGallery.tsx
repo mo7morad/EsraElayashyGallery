@@ -649,34 +649,53 @@ export function ModernDarkArtGalleryComponent() {
       </header>
 
       <div className="container mx-auto px-4 mb-8">
-        {/* Beautiful category toggle with enhanced hover effects */}
+        {/* Beautiful category toggle with switch-like behavior */}
         <div className="mb-12 flex justify-center">
-          <div className="p-1 bg-gray-800/60 rounded-2xl backdrop-blur shadow-xl flex relative overflow-hidden">
+          <motion.div 
+            className="p-1.5 bg-gray-800/60 rounded-2xl backdrop-blur shadow-xl flex relative overflow-hidden"
+            whileHover={{ boxShadow: "0 0 20px rgba(139, 92, 246, 0.2)" }}
+            transition={{ duration: 0.3 }}
+          >
             <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_50%_120%,#ec4899,#8b5cf6,#60a5fa)]"></div>
             {categories.map((category) => (
               <motion.button
                 key={category.id}
-                onClick={() => setFilter(category.id as "paintings" | "clips")}
+                onClick={() => {
+                  // Add haptic feedback if supported
+                  if (window.navigator && window.navigator.vibrate) {
+                    window.navigator.vibrate(30);
+                  }
+                  
+                  setFilter(category.id as "paintings" | "clips");
+                }}
                 className={cn(
-                  "relative py-3 px-6 rounded-xl font-medium text-base min-w-[160px] flex items-center justify-center gap-2 transition-all duration-500 overflow-hidden",
+                  "relative py-3 px-6 rounded-xl font-medium text-base min-w-[160px] flex items-center justify-center gap-2 transition-all duration-300",
                   filter === category.id 
-                    ? "text-white" 
+                    ? "text-white z-10" 
                     : "text-gray-400 hover:text-gray-200"
                 )}
-                whileHover={{ 
-                  scale: 1.03,
-                  transition: { duration: 0.2 }
+                whileTap={{ 
+                  scale: 0.95,
+                  transition: { type: "spring", stiffness: 500 }
                 }}
-                whileTap={{ scale: 0.98 }}
               >
-                {filter === category.id ? (
+                {filter === category.id && (
                   <motion.div
                     layoutId="activeCategory"
                     className="absolute inset-0 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 rounded-xl"
                     initial={false}
-                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                    transition={{ 
+                      type: "spring", 
+                      bounce: 0.15, 
+                      duration: 0.6, 
+                      damping: 20,
+                      stiffness: 300
+                    }}
                   />
-                ) : (
+                )}
+                
+                {/* Enhanced hover effect with sparkles */}
+                {filter !== category.id && (
                   <motion.div 
                     className="absolute inset-0 opacity-0 bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-blue-500/20 rounded-xl"
                     initial={{ opacity: 0 }}
@@ -724,13 +743,39 @@ export function ModernDarkArtGalleryComponent() {
                   ))}
                 </motion.div>
                 
-                <span className="relative z-10 flex items-center gap-2">
-                  {category.icon}
+                {/* Icon and label with subtle animation */}
+                <motion.span 
+                  className="relative z-10 flex items-center gap-2"
+                  animate={{ 
+                    y: filter === category.id ? [0, -2, 0] : 0,
+                    scale: filter === category.id ? [1, 1.05, 1] : 1,
+                  }}
+                  transition={{ 
+                    duration: 0.4, 
+                    times: [0, 0.5, 1],
+                    ease: "easeInOut",
+                    delay: filter === category.id ? 0.15 : 0
+                  }}
+                >
+                  <motion.span
+                    animate={{ 
+                      rotate: filter === category.id ? [0, -5, 0, 5, 0] : 0,
+                      scale: filter === category.id ? [1, 1.2, 1] : 1,
+                    }}
+                    transition={{ 
+                      duration: 0.5, 
+                      times: [0, 0.2, 0.5, 0.8, 1],
+                      ease: "easeInOut",
+                      delay: filter === category.id ? 0.15 : 0
+                    }}
+                  >
+                    {category.icon}
+                  </motion.span>
                   {category.label}
-                </span>
+                </motion.span>
               </motion.button>
             ))}
-          </div>
+          </motion.div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

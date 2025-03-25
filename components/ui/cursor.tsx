@@ -1,14 +1,15 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 
 export const DotCursor = () => {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const cursorRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(true); // Default to true to avoid flash
   const [isClicking, setIsClicking] = useState(false);
-  useTheme(); // Retain the hook call if needed for side effects
+  const [isOverButton, setIsOverButton] = useState(false);
+  const { theme } = useTheme();
 
   useEffect(() => {
     // Check if the device is touch-capable (mobile)
@@ -22,22 +23,54 @@ export const DotCursor = () => {
     checkIfMobile();
     window.addEventListener('resize', checkIfMobile);
 
+    // Use requestAnimationFrame for smoother cursor movement
+    let rafId: number | null = null;
+
     const updateCursorPosition = (e: MouseEvent) => {
-      setPosition({ x: e.clientX, y: e.clientY });
+      if (!cursorRef.current) return;
+      
+      // Use requestAnimationFrame for smooth animation
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+      
+      rafId = requestAnimationFrame(() => {
+        if (!cursorRef.current) return;
+        
+        // Apply transform directly for better performance
+        cursorRef.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      });
     };
 
     const handleMouseDown = () => setIsClicking(true);
     const handleMouseUp = () => setIsClicking(false);
 
+    // Track button hover
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      setIsOverButton(
+        target.tagName.toLowerCase() === 'button' || 
+        target.tagName.toLowerCase() === 'a' ||
+        target.closest('button') !== null ||
+        target.closest('a') !== null ||
+        target.getAttribute('role') === 'button'
+      );
+    };
+
     // Only add mouse event listeners if not on mobile
     if (!isMobile) {
       window.addEventListener("mousemove", updateCursorPosition);
+      window.addEventListener("mouseover", handleMouseOver);
       window.addEventListener("mousedown", handleMouseDown);
       window.addEventListener("mouseup", handleMouseUp);
     }
 
     return () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
       window.removeEventListener("mousemove", updateCursorPosition);
+      window.removeEventListener("mouseover", handleMouseOver);
       window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
       window.removeEventListener('resize', checkIfMobile);
@@ -48,119 +81,53 @@ export const DotCursor = () => {
   if (isMobile) return null;
 
   return (
-    <>
-      {/* Main cursor - flower shape */}
+    <div
+      ref={cursorRef}
+      className="pointer-events-none fixed left-0 top-0 z-[999] will-change-transform"
+      style={{
+        transform: 'translate(0px, 0px)',
+        transition: 'transform 0.01s linear'
+      }}
+    >
+      {/* Main cursor with simplified design for better performance */}
       <motion.div
-        className="pointer-events-none fixed z-[999] -translate-x-1/2 -translate-y-1/2"
+        className={`rounded-full bg-white/80 ${
+          theme === "dark" ? "bg-white/80" : "bg-black/80"
+        }`}
         animate={{
-          x: position.x,
-          y: position.y,
-          scale: isClicking ? 0.8 : 1,
-          opacity: 0.85
+          width: isOverButton ? "30px" : isClicking ? "12px" : "18px",
+          height: isOverButton ? "30px" : isClicking ? "12px" : "18px",
+          opacity: 0.7,
+          x: "-50%",
+          y: "-50%",
         }}
         transition={{
           type: "spring",
-          damping: 25,
-          stiffness: 300,
+          stiffness: 500,
+          damping: 28,
           mass: 0.5
         }}
-      >
-        <div className="relative">
-          {/* Flower/star shape with gradient */}
-          <div
-            className={`absolute ${isClicking ? "scale-90" : "scale-100"} transition-transform`}
-            style={{
-              width: "24px",
-              height: "24px",
-              backgroundImage: "radial-gradient(circle, #ec4899 0%, #8b5cf6 50%, #60a5fa 100%)",
-              borderRadius: "24px",
-              transform: "rotate(45deg)",
-              filter: "blur(1px)",
-              animation: "cursorPulse 2s infinite"
-            }}
-          ></div>
-
-          {/* Petals */}
-          {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
-            <motion.div
-              key={angle}
-              className="absolute"
-              style={{
-                width: "12px",
-                height: "12px",
-                borderRadius: "50%",
-                background: "rgba(255, 255, 255, 0.8)",
-                left: "6px",
-                top: "6px",
-                transformOrigin: "center",
-                transform: `rotate(${angle}deg) translate(10px)`,
-                opacity: 0.5,
-              }}
-              animate={{ 
-                scale: isClicking ? 0.7 : [0.9, 1.1, 0.9], 
-              }}
-              transition={{ 
-                duration: 2, 
-                repeat: Infinity,
-                repeatType: "reverse",
-                delay: angle / 1000 
-              }}
-            />
-          ))}
-
-          {/* Center dot */}
-          <motion.div
-            className="absolute left-[8px] top-[8px] w-2 h-2 rounded-full bg-white"
-            animate={{
-              scale: isClicking ? 0.7 : [0.8, 1.2, 0.8],
-            }}
-            transition={{ 
-              duration: 1.5, 
-              repeat: Infinity,
-              repeatType: "reverse"
-            }}
-          />
-        </div>
-      </motion.div>
-
-      {/* Sparkle trail */}
-      <motion.div 
-        className="pointer-events-none fixed z-[999] -translate-x-1/2 -translate-y-1/2"
+      />
+      
+      {/* Subtle glow effect */}
+      <motion.div
+        className="absolute rounded-full bg-white/30 blur-sm"
+        style={{ 
+          top: "50%", 
+          left: "50%",
+          transform: "translate(-50%, -50%)" 
+        }}
         animate={{
-          x: position.x,
-          y: position.y,
+          width: isOverButton ? "40px" : isClicking ? "24px" : "32px",
+          height: isOverButton ? "40px" : isClicking ? "24px" : "32px",
+          opacity: isClicking ? 0.5 : 0.3,
         }}
         transition={{
           type: "spring",
-          damping: 35,
-          stiffness: 200,
-          mass: 1.2,
-          delay: 0.08
+          stiffness: 300,
+          damping: 20,
         }}
-      >
-        {[...Array(3)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute bg-pink-300 rounded-full"
-            style={{
-              width: (3 - i) * 3,
-              height: (3 - i) * 3,
-              opacity: 0.3 - i * 0.1,
-              top: i * 2,
-              left: i * 2
-            }}
-            animate={{
-              scale: [1, 0],
-              opacity: [0.3 - i * 0.1, 0],
-            }}
-            transition={{
-              duration: 0.5,
-              repeat: Infinity,
-              repeatDelay: i * 0.2
-            }}
-          />
-        ))}
-      </motion.div>
-    </>
+      />
+    </div>
   );
 };
