@@ -7,8 +7,8 @@ import { DotCursor } from "@/components/ui/cursor"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Esraa Elayashy Gallery",
-  description: "A showcase of creative works and projects",
+  title: "Esra Elayashy Gallery",
+  description: "A showcase of my Gallery",
 }
 
 export default function RootLayout({

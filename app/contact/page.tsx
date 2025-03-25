@@ -87,7 +87,7 @@ export default function ContactPage() {
                         <div className="avatar-wrapper">
                           <Image 
                             src="/images/main.jpg" 
-                            alt="Esraa ElAyashy"
+                            alt="Esra ElAyashy"
                             width={50}
                             height={50}
                             className="rounded-xl object-cover"
