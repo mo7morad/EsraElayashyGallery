@@ -608,7 +608,7 @@ export function ModernDarkArtGalleryComponent() {
                   ease: [0.25, 0.1, 0.25, 1]
                 }}
               >
-                {["E", "s", "r", "a", "a", " ", "E", "l", "A", "y", "a", "s", "h", "y"].map((letter, index) => (
+                {["E", "s", "r", "a", " ", "E", "l", "A", "y", "a", "s", "h", "y"].map((letter, index) => (
                   <motion.span
                     key={index}
                     initial={{ opacity: 0, y: 50 }}

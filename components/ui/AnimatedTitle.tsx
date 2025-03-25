@@ -88,5 +88,3 @@ export function AnimatedTitle({ text, subtitle }: AnimatedTitleProps) {
     </motion.div>
   )
 }
-
-<AnimatedTitle text="Esra ElAyashy" subtitle="Your subtitle here" />
