@@ -65,17 +65,18 @@ export function AnimatedTitle({ text, subtitle }: AnimatedTitleProps) {
       initial="hidden"
       animate="visible"
     >
-      <motion.h1 className="flex flex-row flex-wrap justify-center text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500">
+      <motion.div className="text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 inline-block whitespace-nowrap">
         {text.split("").map((letter, index) => (
           <motion.span
             key={index}
             variants={letterVariants}
-            className="inline-block whitespace-nowrap"
+            className="inline-block"
+            style={{ display: 'inline-block' }}
           >
             {letter === " " ? "\u00A0" : letter}
           </motion.span>
         ))}
-      </motion.h1>
+      </motion.div>
       {subtitle && (
         <motion.p
           variants={subtitleVariants}
@@ -87,3 +88,5 @@ export function AnimatedTitle({ text, subtitle }: AnimatedTitleProps) {
     </motion.div>
   )
 }
+
+<AnimatedTitle text="Esra ElAyashy" subtitle="Your subtitle here" />
