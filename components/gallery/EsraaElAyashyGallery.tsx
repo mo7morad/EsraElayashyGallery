@@ -337,42 +337,50 @@ const gallery: ImageType[] = [
 
   // Example clip entries - you can add your real clips here later
   {
-    src: "./clips/vid1.mp4",
-    alt: "Sample video clip",
-    date: "January 1, 2023",
-    description: "A sample video clip for demonstration purposes.", // Add a description
+    src: "./clips/starrynight.mp4",
+    alt: "Starry Night\nWhat is done in love is done well ! 💙",
+    date: "May 6, 2021",
+    description: "Starry Night\nWhat is done in love is done well ! 💙",
     category: "clips",
     type: 'video'
   },
   {
-    src: "./clips/vid2.mp4",
-    alt: "Sample video clip",
-    date: "January 1, 2023",
-    description: "A sample video clip for demonstration purposes.", // Add a description
+    src: "./clips/view.mp4",
+    alt: "I like people who get excited about watching a sunset , the sound of the ocean , the smell of rain , and starry nights ✨\n— Brooke Hampton",
+    date: "May 10, 2021",
+    description: "I like people who get excited about watching a sunset , the sound of the ocean , the smell of rain , and starry nights ✨\n— Brooke Hampton",
     category: "clips",
     type: 'video'
   },
   {
-    src: "./clips/vid3.mp4",
-    alt: "Sample video clip",
+    src: "./clips/brain-heart.mp4",
+    alt: "One of my favorite sketches ✨💜",
     date: "January 1, 2023",
-    description: "A sample video clip for demonstration purposes.", // Add a description
+    description: "One of my favorite sketches ✨💜",
     category: "clips",
     type: 'video'
   },
   {
-    src: "./clips/vid4.mp4",
-    alt: "Sample video clip",
-    date: "January 1, 2023",
-    description: "A sample video clip for demonstration purposes.", // Add a description
+    src: "./clips/cairo.mp4",
+    alt: "The sky takes on shades of orange during sunrise and sunset , the colour that gives u hope that the sun will set only to rise again 🌅",
+    date: "September 11, 2021",
+    description: "The sky takes on shades of orange during sunrise and sunset , the colour that gives u hope that the sun will set only to rise again 🌅", 
     category: "clips",
     type: 'video'
   },
   {
-    src: "./clips/vid5.mp4",
-    alt: "Sample video clip",
+    src: "./clips/collection.mp4",
+    alt: "The artist's world is limitless ... ✨",
     date: "January 1, 2023",
-    description: "A sample video clip for demonstration purposes.", // Add a description
+    description: "The artist's world is limitless ... ✨", 
+    category: "clips",
+    type: 'video'
+  },
+  {
+    src: "./clips/collection.mp4",
+    alt: "A visit to a museum is a search for beauty , truth , and meaning in our lives Go to museums as often as u can ✨\n— Maira Kalman\n📍Egyptian museum 🇪🇬",
+    date: "January 19, 2022",
+    description: "A visit to a museum is a search for beauty , truth , and meaning in our lives Go to museums as often as u can ✨\n— Maira Kalman\n📍Egyptian museum 🇪🇬", 
     category: "clips",
     type: 'video'
   },
@@ -428,16 +436,20 @@ function GalleryItem({ item, index }: { item: ImageType; index: number }) {
                 </div>
               </div>
             ) : (
-              <Image
-                src={item.src}
-                alt={item.alt}
-                width={500}
-                height={500}
-                className="w-full h-full object-cover"
-                loading={index < 4 ? "eager" : "lazy"}
-                placeholder="blur"
-                blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx4eHRoaHSQtJSAyVC08MTY3LjIyOUFTRjo/Tj4yMklaTj5FUVFhYnJydnJPVGdwaWf/2wBDARUXFx4aHR4eHWhnOjE6YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWH/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-              />
+            <Image
+              src={item.src}
+              alt={item.alt}
+              width={500}
+              height={500}
+              className={cn(
+                "w-full h-full object-cover",
+                inView ? "opacity-100" : "opacity-0"
+              )}
+              loading={index < 4 ? "eager" : "lazy"}
+              placeholder="blur"
+              blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx4eHRoaHSQtJSAyVC08MTY3LjIyOUFTRjo/Tj4yMklaTj5FUVFhYnJydnJPVGdwaWf/2wBDARUXFx4aHR4eHWhnOjE6YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWH/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+              style={{ transition: "opacity 0.3s ease-out" }}
+            />
             )}
           </>
         )}
@@ -519,7 +531,7 @@ export function ModernDarkArtGalleryComponent() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selectedItem, handlePrevious, handleNext])
+  }, [selectedItem, handlePrevious, handleNext, filteredItems]) // Add filteredItems
 
   // Add loading state reset when changing items
   useEffect(() => {

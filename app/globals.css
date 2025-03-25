@@ -384,12 +384,11 @@ body {
 
 /* Add dynamic border animation styles */
 .card-container {
-  position: relative;
-  display: flex;
-  place-content: center;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 1rem;
+  @apply relative rounded-2xl overflow-hidden;
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.3),
+    0 15px 20px rgba(0, 0, 0, 0.2),
+    inset 0 2px 4px rgba(255, 255, 255, 0.05);
 }
 
 .rotating-gradient {
@@ -647,7 +646,11 @@ body {
 .card-container,
 .rotating-gradient,
 .image-container {
+  position: static;
   display: none;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
 }
 
 /* Add these new styles */
@@ -693,6 +696,17 @@ body {
   }
 }
 
+/* Replace existing cursor styles with this clean implementation */
+@media (hover: hover) {
+  * {
+    cursor: none !important;
+  }
+
+  a, button, [role="button"], input[type="submit"], .cursor-pointer {
+    cursor: none !important;
+  }
+}
+
 /* For touch devices, use default cursor behavior */
 @media (hover: none) {
   * {
@@ -700,32 +714,53 @@ body {
   }
 }
 
-.custom-cursor-container {
-  position: relative;
+/* Simple elegant dot cursor styles */
+.cursor-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background-color: white;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
   transform: translate(-50%, -50%);
-  transition: transform 0.15s ease-out, scale 0.15s ease-out;
+  z-index: 3;
+  transition: background-color 0.2s ease-in-out;
+  mix-blend-mode: difference;
 }
 
-.custom-cursor-container.hover {
-  transform: translate(-50%, -50%) scale(1.1);
+.cursor-ring {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  transition: all 0.15s ease-out;
+  mix-blend-mode: difference;
 }
 
-.custom-cursor-container.click {
-  transform: translate(-50%, -50%) scale(0.9);
+.cursor-dot.cursor-hover {
+  background-color: white;
+  transform: translate(-50%, -50%) scale(1.2);
 }
 
-@keyframes pawPrint {
-  0% { opacity: 0; transform: scale(0.2); }
-  50% { opacity: 0.7; transform: scale(1.2); }
-  100% { opacity: 0; transform: scale(0.8); }
+.cursor-ring.cursor-hover {
+  width: 36px;
+  height: 36px;
+  opacity: 0.3;
 }
 
-.paw-print {
-  animation: pawPrint 0.6s forwards;
-}
-
-@keyframes pulse {
-  0% { opacity: 0.3; r: 18; }
-  50% { opacity: 0.5; r: 20; }
-  100% { opacity: 0.3; r: 18; }
+/* Remove old cursor styles that are no longer needed */
+.custom-cursor-container,
+.custom-cursor-container.hover,
+.custom-cursor-container.click,
+.paw-print,
+.kitty-cursor,
+.kitty-hover,
+.kitty-click {
+  display: none;
 }
