@@ -4,7 +4,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react'
 import Image from 'next/image'
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
-import { ChevronLeft, ChevronRight, X, User, Mail } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X, User, Mail, ImageIcon, Film } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
@@ -19,9 +19,9 @@ type ImageType = {
   alt: string
   date: string
   description: string
-  category: string
+  category: "paintings" | "clips" // Restrict to our two categories
   isArabic?: boolean
-  type: 'image' | 'video' // Add type field to distinguish between images and videos
+  type: 'image' | 'video'
 }
 
 // Move images array outside component to prevent recreation on each render
@@ -31,7 +31,7 @@ const gallery: ImageType[] = [
     alt: "Sunset view over the Nile River",
     date: "January 28, 2015",
     description: "Taken by Me 🙈❤",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -39,7 +39,7 @@ const gallery: ImageType[] = [
     alt: "Seashells with decorative sandal",
     date: "November 21, 2016",
     description: "Beach 🌞🌊🐚",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -47,7 +47,7 @@ const gallery: ImageType[] = [
     alt: "Pink flower held in hand",
     date: "December 2, 2017",
     description: "💜 `` 🌸 ,, 💙",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -55,7 +55,7 @@ const gallery: ImageType[] = [
     alt: "Blue butterfly artwork",
     date: "February 6, 2018",
     description: "فراشتي 🙈💙",
-    category: "visual",
+    category: "paintings",
     isArabic: true,
     type: 'image'
   },
@@ -64,7 +64,7 @@ const gallery: ImageType[] = [
     alt: "Clouds through tree silhouettes",
     date: "March 3, 2018",
     description: "☁💙",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -72,7 +72,7 @@ const gallery: ImageType[] = [
     alt: "Sketch of heart and gramophone",
     date: "November 19, 2018",
     description: "Heart beats with the most beautiful tunes when u r surrounded by ur favourite people .. 💜🎶",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -80,7 +80,7 @@ const gallery: ImageType[] = [
     alt: "Hand with dandelion tattoo and pyramids",
     date: "April 5, 2021",
     description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -88,7 +88,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids view from golf course",
     date: "April 5, 2021",
     description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -96,7 +96,7 @@ const gallery: ImageType[] = [
     alt: "Close-up of pyramid stones",
     date: "April 5, 2021",
     description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -104,7 +104,7 @@ const gallery: ImageType[] = [
     alt: "Pyramid architectural detail",
     date: "April 5, 2021",
     description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -112,7 +112,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids at sunset",
     date: "April 5, 2021",
     description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -120,7 +120,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with stars",
     date: "April 5, 2021",
     description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -128,7 +128,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with camels",
     date: "April 5, 2021",
     description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -136,7 +136,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with tourists",
     date: "April 5, 2021",
     description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -144,7 +144,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with sunset",
     date: "April 7, 2021",
     description: "✨🏙 كلمة حلوة و كلمتين حلوة يا بلدي",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -152,7 +152,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with night sky",
     date: "April 7, 2021",
     description: "✨🏙 كلمة حلوة و كلمتين حلوة يا بلدي",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -160,7 +160,7 @@ const gallery: ImageType[] = [
     alt: "Artistic view of pyramids",
     date: "May 5, 2021",
     description: "A picture is a poem without words ... 🌌💙 \n -Horace",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -168,7 +168,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with clouds",
     date: "May 5, 2021",
     description: "A picture is a poem without words ... 🌌💙 \n -Horace",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -176,7 +176,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with sunset",
     date: "May 5, 2021",
     description: "A picture is a poem without words ... 🌌💙 \n -Horace",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -184,7 +184,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with stars",
     date: "May 5, 2021",
     description: "A picture is a poem without words ... 🌌💙 \n -Horace",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -192,7 +192,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with tourists",
     date: "May 5, 2021",
     description: "A picture is a poem without words ... 🌌💙 \n -Horace",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -200,7 +200,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with camels",
     date: "May 5, 2021",
     description: "A picture is a poem without words ... 🌌💙 \n -Horace",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -208,7 +208,7 @@ const gallery: ImageType[] = [
     alt: "Pyramids with sunset",
     date: "May 5, 2021",
     description: "A picture is a poem without words ... 🌌💙 \n -Horace",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -216,7 +216,7 @@ const gallery: ImageType[] = [
     alt: "Starry night",
     date: "May 6, 2021",
     description: "Starry night 🌌 What is done in love is done well ! 💙",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -224,7 +224,7 @@ const gallery: ImageType[] = [
     alt: "Sunset view",
     date: "May 10, 2021",
     description: "I like people who get excited about watching a sunset, the sound of the ocean, the smell of rain, and starry nights ✨ \n— Brooke Hampton",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -232,7 +232,7 @@ const gallery: ImageType[] = [
     alt: "Sketch",
     date: "May 14, 2021",
     description: "One of my favorite sketches ✨",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -240,7 +240,7 @@ const gallery: ImageType[] = [
     alt: "Flower",
     date: "May 28, 2021",
     description: "Sabır çiçektir, mutlaka açar. 🌺",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -248,7 +248,7 @@ const gallery: ImageType[] = [
     alt: "Elegance",
     date: "June 25, 2021",
     description: "Elegance means being beautiful both on the inside and out ✨💜 \n -Coco Chanel",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -256,7 +256,7 @@ const gallery: ImageType[] = [
     alt: "Life",
     date: "July 9, 2021",
     description: "Ben istiyorum ki yorulmadan, yormadan yasayalim. Icimizde suphe olmadan sevip sevilelim. Beraberken de ozgur olunabilsin. Insanlar birbirlerini taniyabilsin. Kalbinden emin olarak yasamanin guzelligini elimizin tersiyle itmeyelim. 🌷✨",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -264,7 +264,7 @@ const gallery: ImageType[] = [
     alt: "Beach",
     date: "July 31, 2021",
     description: "To escape and sit quietly on the beach - that's my idea of paradise ✨💙",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -272,7 +272,7 @@ const gallery: ImageType[] = [
     alt: "Sunrise",
     date: "September 11, 2021",
     description: "The sky takes on shades of orange during sunrise and sunset, the colour that gives u hope that the sun will set only to rise again 🌅",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -280,7 +280,7 @@ const gallery: ImageType[] = [
     alt: "Hope",
     date: "October 21, 2021",
     description: "Umut et, ama beklentin olmasın. O zaman belki hayal kırıklığı yerine bir mucize yaşarsın.✨",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -288,7 +288,7 @@ const gallery: ImageType[] = [
     alt: "Limitless",
     date: "January 1, 2022",
     description: "The artist's world is limitless ... ✨",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -296,7 +296,7 @@ const gallery: ImageType[] = [
     alt: "Museum",
     date: "January 19, 2022",
     description: "A visit to a museum is a search for beauty, truth, and meaning in our lives. Go to museums as often as u can ✨ \n— Maira Kalman",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -304,7 +304,7 @@ const gallery: ImageType[] = [
     alt: "Thalassophile",
     date: "May 13, 2022",
     description: "Thalassophile 🌊🤍",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -312,7 +312,7 @@ const gallery: ImageType[] = [
     alt: "Silent hour",
     date: "August 7, 2022",
     description: "I love the silent hour of night, For blissful dreams may then arise, Revealing to my charmed sight What may not bless my waking eyes. 🌌✨ \n— Anne Brontë",
-    category: "visual",
+    category: "paintings",
     type: 'image'
   },
   {
@@ -320,7 +320,7 @@ const gallery: ImageType[] = [
     alt: "Silent hour",
     date: "January 31, 2018",
     description: "ببطء.. لكن بثبات وبنفس الطريقة التي يحول بها الخريف شكل الغابة، حولتني آلاف التغييرات الصغيرة إلى شخص آخر  🍂",
-    category: "Category Placeholder",
+    category: "paintings",
     isArabic: true,
     type: 'image'
   },
@@ -329,19 +329,31 @@ const gallery: ImageType[] = [
     alt: "Placeholder",
     date: "June 21, 2019",
     description: "Bound by heart, held by hands, and nurtured like a rose. 🌺🫀",
-    category: "Category Placeholder",
+    category: "paintings",
     type: 'image'
   },
+  // Example clip entries - you can add your real clips here later
+  {
+    src: "/videos/sample1.mp4",
+    alt: "Sample video clip",
+    date: "January 1, 2023",
+    description: "A beautiful moment captured in motion",
+    category: "clips",
+    type: 'video'
+  }
 ]
 
-// Sort images once outside component
-const sortedImages = [...gallery].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+// Sort items once outside component to prevent recreation on each render
+const sortedItems = [...gallery].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 
-// Get unique categories once
-const uniqueCategories = ['all', ...Array.from(new Set(sortedImages.map(img => img.category.toLowerCase())))]
+// Define our two categories with beautiful display names and icons
+const categories = [
+  { id: "paintings", label: "Paintings", icon: <ImageIcon size={18} /> },
+  { id: "clips", label: "Clips", icon: <Film size={18} /> }
+]
 
 // Update the GalleryItem component
-function GalleryItem({ image, index }: { image: ImageType; index: number }) {
+function GalleryItem({ item, index }: { item: ImageType; index: number }) {
   const { ref, inView } = useInView({
     triggerOnce: true,
     threshold: 0.1,
@@ -359,23 +371,47 @@ function GalleryItem({ image, index }: { image: ImageType; index: number }) {
     >
       <div className="gallery-card-inner h-full group">
         {inView && (
-          <Image
-            src={image.src}
-            alt={image.alt}
-            width={500}
-            height={500}
-            className="w-full h-full object-cover"
-            loading={index < 4 ? "eager" : "lazy"}
-            placeholder="blur"
-            blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx4eHRoaHSQtJSAyVC08MTY3LjIyOUFTRjo/Tj4yMklaTj5FUVFhYnJydnJPVGdwaWf/2wBDARUXFx4aHR4eHWhnOjE6YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWH/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-          />
+          <>
+            {item.type === 'video' ? (
+              <div className="relative w-full h-full">
+                <video 
+                  src={item.src} 
+                  className="w-full h-full object-cover"
+                  muted
+                  loop
+                  playsInline
+                  onMouseOver={(e) => e.currentTarget.play()}
+                  onMouseOut={(e) => {
+                    e.currentTarget.pause();
+                    e.currentTarget.currentTime = 0;
+                  }}
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-100 group-hover:opacity-0 transition-opacity">
+                  <svg className="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 5V19L19 12L8 5Z" fill="currentColor" />
+                  </svg>
+                </div>
+              </div>
+            ) : (
+              <Image
+                src={item.src}
+                alt={item.alt}
+                width={500}
+                height={500}
+                className="w-full h-full object-cover"
+                loading={index < 4 ? "eager" : "lazy"}
+                placeholder="blur"
+                blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx4eHRoaHSQtJSAyVC08MTY3LjIyOUFTRjo/Tj4yMklaTj5FUVFhYnJydnJPVGdwaWf/2wBDARUXFx4aHR4eHWhnOjE6YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWH/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+              />
+            )}
+          </>
         )}
         <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
           <p className={cn(
             "text-white text-center text-sm",
-            image.isArabic && "text-right font-arabic"
+            item.isArabic && "text-right font-arabic"
           )}>
-            {image.description.split('\n').map((line, index) => (
+            {item.description.split('\n').map((line, index) => (
               <span key={index}>
                 {line}
                 <br />
@@ -407,60 +443,58 @@ const slideVariants = {
 };
 
 export function ModernDarkArtGalleryComponent() {
-  const [selectedImage, setSelectedImage] = useState<number | null>(null)
-  const [filter, setFilter] = useState('all')
+  const [selectedItem, setSelectedItem] = useState<number | null>(null)
+  const [filter, setFilter] = useState<"paintings" | "clips">("paintings") // Default to paintings
   const [isLoading, setIsLoading] = useState(true)
   const [direction, setDirection] = useState(0);
-  const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set())
+  const [loadedItems, setLoadedItems] = useState<Set<string>>(new Set())
 
-  // Memoize filtered images to prevent unnecessary recalculation
-  const filteredImages = useMemo(() => {
-    return filter === 'all' 
-      ? sortedImages 
-      : sortedImages.filter(img => img.category.toLowerCase() === filter)
+  // Memoize filtered items to prevent unnecessary recalculation
+  const filteredItems = useMemo(() => {
+    return sortedItems.filter(item => item.category === filter)
   }, [filter])
 
   const handlePrevious = useCallback(() => {
     setDirection(-1);
-    setSelectedImage(prev => 
-      prev === null || prev === 0 ? filteredImages.length - 1 : prev - 1
+    setSelectedItem(prev => 
+      prev === null || prev === 0 ? filteredItems.length - 1 : prev - 1
     );
-  }, [filteredImages.length]);
+  }, [filteredItems.length]);
 
   const handleNext = useCallback(() => {
     setDirection(1);
-    setSelectedImage(prev => 
-      prev === null || prev === filteredImages.length - 1 ? 0 : prev + 1
+    setSelectedItem(prev => 
+      prev === null || prev === filteredItems.length - 1 ? 0 : prev + 1
     );
-  }, [filteredImages.length]);
+  }, [filteredItems.length]);
 
   // Add keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedImage === null) return
+      if (selectedItem === null) return
       
       if (e.key === 'ArrowLeft') {
         handlePrevious()
       } else if (e.key === 'ArrowRight') {
         handleNext()
       } else if (e.key === 'Escape') {
-        setSelectedImage(null)
+        setSelectedItem(null)
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selectedImage, handlePrevious, handleNext])
+  }, [selectedItem, handlePrevious, handleNext])
 
-  // Add loading state reset when changing images
+  // Add loading state reset when changing items
   useEffect(() => {
-    if (selectedImage !== null) {
+    if (selectedItem !== null) {
       setIsLoading(true)
     }
-  }, [selectedImage])
+  }, [selectedItem])
 
-  const handleImageLoad = (src: string) => {
-    setLoadedImages(prev => new Set(prev).add(src))
+  const handleItemLoad = (src: string) => {
+    setLoadedItems(prev => new Set(prev).add(src))
   }
 
   return (
@@ -615,41 +649,57 @@ export function ModernDarkArtGalleryComponent() {
       </header>
 
       <div className="container mx-auto px-4 mb-8">
-        <div className="mb-8 flex justify-center gap-2 flex-wrap">
-          {uniqueCategories.map((category) => (
-            <Button
-              key={category}
-              onClick={() => setFilter(category)}
-              variant={filter === category ? "default" : "outline"}
-              size="sm"
-              className={cn(
-                "capitalize rounded-full",
-                filter === category ? "bg-white text-gray-900" : "bg-gray-800 text-white hover:bg-gray-700"
-              )}
-            >
-              {category}
-            </Button>
-          ))}
+        {/* Beautiful category toggle */}
+        <div className="mb-12 flex justify-center">
+          <div className="p-1 bg-gray-800/60 rounded-2xl backdrop-blur shadow-xl flex">
+            {categories.map((category) => (
+              <motion.button
+                key={category.id}
+                onClick={() => setFilter(category.id as "paintings" | "clips")}
+                className={cn(
+                  "relative py-3 px-6 rounded-xl font-medium text-base min-w-[160px] flex items-center justify-center gap-2 transition-all duration-500",
+                  filter === category.id 
+                    ? "text-white" 
+                    : "text-gray-400 hover:text-gray-200"
+                )}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                {filter === category.id && (
+                  <motion.div
+                    layoutId="activeCategory"
+                    className="absolute inset-0 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 rounded-xl"
+                    initial={false}
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-2">
+                  {category.icon}
+                  {category.label}
+                </span>
+              </motion.button>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filteredImages.map((image, index) => (
+          {filteredItems.map((item, index) => (
             <div 
               key={index} 
-              onClick={() => setSelectedImage(index)}
+              onClick={() => setSelectedItem(index)}
               className="cursor-pointer aspect-square"
             >
-              <GalleryItem image={image} index={index} />
+              <GalleryItem item={item} index={index} />
             </div>
           ))}
         </div>
 
-        <Dialog open={selectedImage !== null} onOpenChange={() => setSelectedImage(null)}>
+        <Dialog open={selectedItem !== null} onOpenChange={() => setSelectedItem(null)}>
           <DialogContent className="max-w-[95vw] h-[90vh] bg-gray-900/95 border-none p-0 overflow-hidden backdrop-blur-lg">
             <AnimatePresence mode="wait">
-              {selectedImage !== null && (
+              {selectedItem !== null && (
                 <motion.div
-                  key={selectedImage}
+                  key={selectedItem}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -659,7 +709,7 @@ export function ModernDarkArtGalleryComponent() {
                   <div className="relative flex-grow bg-black/50">
                     <AnimatePresence custom={direction} initial={false}>
                       <motion.div
-                        key={selectedImage}
+                        key={selectedItem}
                         custom={direction}
                         variants={slideVariants}
                         initial="enter"
@@ -689,21 +739,32 @@ export function ModernDarkArtGalleryComponent() {
                             </div>
                           </div>
                         )}
-                        <Image
-                          src={filteredImages[selectedImage].src}
-                          alt={filteredImages[selectedImage].alt}
-                          fill
-                          style={{ objectFit: "contain" }}
-                          sizes="95vw"
-                          quality={100}
-                          priority
-                          onLoadingComplete={() => setIsLoading(false)}
-                          className={cn(
-                            "select-none w-full h-full transition-opacity duration-300",
-                            loadedImages.has(filteredImages[selectedImage].src) ? "opacity-100" : "opacity-0"
-                          )}
-                          onLoad={() => handleImageLoad(filteredImages[selectedImage].src)}
-                        />
+                        
+                        {filteredItems[selectedItem].type === 'video' ? (
+                          <video
+                            src={filteredItems[selectedItem].src}
+                            controls
+                            autoPlay
+                            className="w-full h-full object-contain"
+                            onLoadedData={() => setIsLoading(false)}
+                          />
+                        ) : (
+                          <Image
+                            src={filteredItems[selectedItem].src}
+                            alt={filteredItems[selectedItem].alt}
+                            fill
+                            style={{ objectFit: "contain" }}
+                            sizes="95vw"
+                            quality={100}
+                            priority
+                            onLoadingComplete={() => setIsLoading(false)}
+                            className={cn(
+                              "select-none w-full h-full transition-opacity duration-300",
+                              loadedItems.has(filteredItems[selectedItem].src) ? "opacity-100" : "opacity-0"
+                            )}
+                            onLoad={() => handleItemLoad(filteredItems[selectedItem].src)}
+                          />
+                        )}
                       </motion.div>
                     </AnimatePresence>
                   </div>
@@ -721,15 +782,27 @@ export function ModernDarkArtGalleryComponent() {
                       transition={{ delay: 0.3 }}
                     >
                       <h2 className={`${playfair.className} text-2xl font-bold mb-2 text-white`}>
-                        {filteredImages[selectedImage].date}
+                        {filteredItems[selectedItem].date}
                       </h2>
-                      <p className="text-sm text-gray-400 mb-4">{filteredImages[selectedImage].category}</p>
+                      <p className="text-sm text-gray-400 mb-4 flex items-center gap-2">
+                        {filteredItems[selectedItem].type === 'video' ? (
+                          <>
+                            <Film size={16} />
+                            Clip
+                          </>
+                        ) : (
+                          <>
+                            <ImageIcon size={16} />
+                            Painting
+                          </>
+                        )}
+                      </p>
                       <p className={cn(
                         inter.className,
                         "text-sm text-white leading-relaxed",
-                        filteredImages[selectedImage].isArabic && "text-right direction-rtl"
+                        filteredItems[selectedItem].isArabic && "text-right direction-rtl"
                       )}>
-                        {filteredImages[selectedImage].description}
+                        {filteredItems[selectedItem].description}
                       </p>
                     </motion.div>
                     <div className="flex justify-between mt-4 gap-4">
@@ -780,7 +853,7 @@ export function ModernDarkArtGalleryComponent() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.8 }}
                     transition={{ duration: 0.2 }}
-                    onClick={() => setSelectedImage(null)}
+                    onClick={() => setSelectedItem(null)}
                     className="absolute top-4 right-4 z-50 group"
                   >
                     <div className="relative w-10 h-10">
