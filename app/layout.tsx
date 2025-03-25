@@ -9,6 +9,15 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Esra Elayashy Gallery",
   description: "A showcase of my Gallery",
+  icons: {
+    icon: [
+      { url: '/esraa-favicon.svg', type: 'image/svg+xml' },
+      { url: '/esraa-favicon.ico', sizes: '32x32' }
+    ],
+    apple: [
+      { url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }
+    ]
+  }
 }
 
 export default function RootLayout({
