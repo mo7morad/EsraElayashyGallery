@@ -83,17 +83,28 @@ export const DotCursor = () => {
         y: "-50%"
       }}
       animate={{
-        scale: isClicking ? 0.7 : isHovering ? 1.2 : 1
+        scale: isClicking ? 0.85 : isHovering ? 1.1 : 1
       }}
       transition={{
         duration: 0.15,
         ease: "easeOut"
       }}
     >
-      {/* Simple dot cursor with ring */}
-      <div className="relative">
-        <div className={`cursor-dot ${isHovering ? "cursor-hover" : ""}`}></div>
-        <div className={`cursor-ring ${isHovering ? "cursor-hover" : ""}`}></div>
+      {/* Feminine cursor design */}
+      <div className="feminine-cursor-container">
+        <div className={`feminine-cursor-outer ${isHovering ? "hovering" : ""} ${isClicking ? "clicking" : ""}`}>
+          <div className="feminine-cursor-petals">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="feminine-cursor-petal" style={{ 
+                transform: `rotate(${i * 72}deg)` 
+              }}></div>
+            ))}
+          </div>
+        </div>
+        
+        <div className={`feminine-cursor-inner ${isHovering ? "hovering" : ""} ${isClicking ? "clicking" : ""}`}>
+          <div className="feminine-cursor-sparkle"></div>
+        </div>
       </div>
     </motion.div>
   );

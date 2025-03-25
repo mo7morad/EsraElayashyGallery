@@ -714,53 +714,153 @@ body {
   }
 }
 
-/* Simple elegant dot cursor styles */
-.cursor-dot {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background-color: white;
-  border-radius: 50%;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 3;
-  transition: background-color 0.2s ease-in-out;
-  mix-blend-mode: difference;
+/* Feminine cursor styles */
+@media (hover: hover) {
+  * {
+    cursor: none !important;
+  }
+
+  a, button, [role="button"], input[type="submit"], .cursor-pointer {
+    cursor: none !important;
+  }
 }
 
-.cursor-ring {
+/* For touch devices, use default cursor behavior */
+@media (hover: none) {
+  * {
+    cursor: auto;
+  }
+}
+
+/* Feminine cursor container */
+.feminine-cursor-container {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Outer part - flower shape */
+.feminine-cursor-outer {
   position: absolute;
-  width: 24px;
-  height: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 50%;
-  top: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
+  mix-blend-mode: difference;
+  transition: all 0.3s ease-out;
+}
+
+.feminine-cursor-petals {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  animation: rotate-petals 12s linear infinite;
+}
+
+.feminine-cursor-petal {
+  position: absolute;
+  top: 0;
   left: 50%;
-  transform: translate(-50%, -50%);
+  width: 7px;
+  height: 20px;
+  margin-left: -3.5px;
+  background: linear-gradient(to bottom, rgba(255, 182, 193, 0), rgba(255, 182, 193, 0.8) 40%, rgba(255, 255, 255, 0.9));
+  border-radius: 50%;
+  transform-origin: bottom center;
+  opacity: 0.8;
+  filter: blur(1px);
+}
+
+/* Inner part - dot */
+.feminine-cursor-inner {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  transform: scale(1);
+  transition: transform 0.2s ease-out;
+  box-shadow: 0 0 8px rgba(255, 182, 193, 0.8);
   z-index: 2;
-  transition: all 0.15s ease-out;
   mix-blend-mode: difference;
 }
 
-.cursor-dot.cursor-hover {
-  background-color: white;
-  transform: translate(-50%, -50%) scale(1.2);
+.feminine-cursor-sparkle {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  animation: sparkle 2s ease-in-out infinite;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 182, 193, 0.8) 50%,
+    rgba(255, 182, 193, 0) 100%
+  );
 }
 
-.cursor-ring.cursor-hover {
-  width: 36px;
-  height: 36px;
-  opacity: 0.3;
+/* Hover state */
+.feminine-cursor-outer.hovering {
+  transform: scale(1.3);
+  opacity: 0.9;
+}
+
+.feminine-cursor-outer.hovering .feminine-cursor-petal {
+  background: linear-gradient(to bottom, rgba(219, 112, 147, 0), rgba(219, 112, 147, 0.9) 40%, rgba(255, 255, 255, 0.9));
+}
+
+.feminine-cursor-inner.hovering {
+  transform: scale(0.7);
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 0 0 12px rgba(219, 112, 147, 0.8);
+}
+
+/* Click state */
+.feminine-cursor-outer.clicking {
+  transform: scale(0.9);
+  opacity: 1;
+}
+
+.feminine-cursor-outer.clicking .feminine-cursor-petal {
+  height: 15px;
+}
+
+.feminine-cursor-inner.clicking {
+  transform: scale(0.6);
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 0 0 4px rgba(219, 112, 147, 0.8);
+}
+
+/* Animations */
+@keyframes rotate-petals {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
 }
 
 /* Remove old cursor styles that are no longer needed */
-.custom-cursor-container,
-.custom-cursor-container.hover,
-.custom-cursor-container.click,
-.paw-print,
-.kitty-cursor,
-.kitty-hover,
-.kitty-click {
+.cursor-dot,
+.cursor-ring,
+.cursor-dot.cursor-hover,
+.cursor-ring.cursor-hover {
   display: none;
 }
