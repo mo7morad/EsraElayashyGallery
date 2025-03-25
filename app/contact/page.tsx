@@ -94,7 +94,7 @@ export default function ContactPage() {
                           />
                         </div>
                         <div className="details">
-                          <div className="name">Esraa ElAyashy</div>
+                          <div className="name">Esra ElAyashy</div>
                           <div className="username">@esraa_elayashy</div>
                         </div>
                       </div>
