@@ -332,6 +332,9 @@ const gallery: ImageType[] = [
     category: "paintings",
     type: 'image'
   },
+
+  
+
   // Example clip entries - you can add your real clips here later
   {
     src: "./clips/vid1.mp4",
