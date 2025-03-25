@@ -669,22 +669,7 @@ body {
   animation: imageLoadingPulse 1.5s ease-in-out infinite;
 }
 
-/* Add these cursor styles at the end of your file */
-@keyframes cursorPulse {
-  0% {
-    transform: rotate(45deg) scale(1);
-    box-shadow: 0 0 5px rgba(236, 72, 153, 0.5);
-  }
-  50% {
-    transform: rotate(45deg) scale(1.1);
-    box-shadow: 0 0 10px rgba(236, 72, 153, 0.7), 0 0 15px rgba(139, 92, 246, 0.5);
-  }
-  100% {
-    transform: rotate(45deg) scale(1);
-    box-shadow: 0 0 5px rgba(236, 72, 153, 0.5);
-  }
-}
-
+/* Add these kitty cursor styles at the end of your file */
 @media (hover: hover) {
   * {
     cursor: none !important;
@@ -700,4 +685,27 @@ body {
   * {
     cursor: auto;
   }
+}
+
+.kitty-cursor {
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.kitty-hover {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.kitty-click {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+@keyframes paw-print-appear {
+  0% { opacity: 0; transform: scale(0); }
+  70% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.paw-print {
+  animation: paw-print-appear 0.3s ease forwards;
 }

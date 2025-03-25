@@ -1,15 +1,13 @@
 "use client";
 
-import { useTheme } from "next-themes";
-import { useEffect, useState, useRef } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 
 export const DotCursor = () => {
-  const cursorRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState({ x: -100, y: -100 });
+  const [isPointer, setIsPointer] = useState(false);
   const [isMobile, setIsMobile] = useState(true); // Default to true to avoid flash
   const [isClicking, setIsClicking] = useState(false);
-  const [isOverButton, setIsOverButton] = useState(false);
-  const { theme } = useTheme();
 
   useEffect(() => {
     // Check if the device is touch-capable (mobile)
@@ -23,111 +21,89 @@ export const DotCursor = () => {
     checkIfMobile();
     window.addEventListener('resize', checkIfMobile);
 
-    // Use requestAnimationFrame for smoother cursor movement
-    let rafId: number | null = null;
+    if (isMobile) return;
 
-    const updateCursorPosition = (e: MouseEvent) => {
-      if (!cursorRef.current) return;
-      
-      // Use requestAnimationFrame for smooth animation
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
+    // Handle cursor movement with throttling for performance
+    let lastKnownX = 0;
+    let lastKnownY = 0;
+    let ticking = false;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      lastKnownX = e.clientX;
+      lastKnownY = e.clientY;
+
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setPosition({ x: lastKnownX, y: lastKnownY });
+          ticking = false;
+        });
+        ticking = true;
       }
-      
-      rafId = requestAnimationFrame(() => {
-        if (!cursorRef.current) return;
-        
-        // Apply transform directly for better performance
-        cursorRef.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      });
     };
 
-    const handleMouseDown = () => setIsClicking(true);
-    const handleMouseUp = () => setIsClicking(false);
-
-    // Track button hover
-    const handleMouseOver = (e: MouseEvent) => {
+    // Handle hover state for interactive elements
+    const handlePointerOver = (e: PointerEvent) => {
       const target = e.target as HTMLElement;
-      setIsOverButton(
+      const isInteractive = 
         target.tagName.toLowerCase() === 'button' || 
         target.tagName.toLowerCase() === 'a' ||
         target.closest('button') !== null ||
         target.closest('a') !== null ||
-        target.getAttribute('role') === 'button'
-      );
+        target.getAttribute('role') === 'button' ||
+        window.getComputedStyle(target).cursor === 'pointer';
+      
+      setIsPointer(isInteractive);
     };
 
-    // Only add mouse event listeners if not on mobile
-    if (!isMobile) {
-      window.addEventListener("mousemove", updateCursorPosition);
-      window.addEventListener("mouseover", handleMouseOver);
-      window.addEventListener("mousedown", handleMouseDown);
-      window.addEventListener("mouseup", handleMouseUp);
-    }
+    // Handle clicking state
+    const handlePointerDown = () => setIsClicking(true);
+    const handlePointerUp = () => setIsClicking(false);
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerover', handlePointerOver);
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerup', handlePointerUp);
 
     return () => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-      }
-      window.removeEventListener("mousemove", updateCursorPosition);
-      window.removeEventListener("mouseover", handleMouseOver);
-      window.removeEventListener("mousedown", handleMouseDown);
-      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerover', handlePointerOver);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('resize', checkIfMobile);
     };
   }, [isMobile]);
 
-  // Don't render the cursor on mobile devices
   if (isMobile) return null;
 
   return (
-    <div
-      ref={cursorRef}
-      className="pointer-events-none fixed left-0 top-0 z-[999] will-change-transform"
+    <div 
+      className="fixed top-0 left-0 pointer-events-none z-[999]"
       style={{
-        transform: 'translate(0px, 0px)',
-        transition: 'transform 0.01s linear'
+        transform: `translate(${position.x}px, ${position.y}px)`,
+        transition: 'transform 0.05s ease',
+        willChange: 'transform'
       }}
     >
-      {/* Main cursor with simplified design for better performance */}
-      <motion.div
-        className={`rounded-full bg-white/80 ${
-          theme === "dark" ? "bg-white/80" : "bg-black/80"
-        }`}
-        animate={{
-          width: isOverButton ? "30px" : isClicking ? "12px" : "18px",
-          height: isOverButton ? "30px" : isClicking ? "12px" : "18px",
-          opacity: 0.7,
-          x: "-50%",
-          y: "-50%",
+      <div 
+        className={`kitty-cursor ${isPointer ? "kitty-hover" : ""} ${isClicking ? "kitty-click" : ""}`}
+        style={{
+          transform: "translate(-50%, -50%)"
         }}
-        transition={{
-          type: "spring",
-          stiffness: 500,
-          damping: 28,
-          mass: 0.5
-        }}
-      />
-      
-      {/* Subtle glow effect */}
-      <motion.div
-        className="absolute rounded-full bg-white/30 blur-sm"
-        style={{ 
-          top: "50%", 
-          left: "50%",
-          transform: "translate(-50%, -50%)" 
-        }}
-        animate={{
-          width: isOverButton ? "40px" : isClicking ? "24px" : "32px",
-          height: isOverButton ? "40px" : isClicking ? "24px" : "32px",
-          opacity: isClicking ? 0.5 : 0.3,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: 300,
-          damping: 20,
-        }}
-      />
+      >
+        <Image
+          src="/images/kitty-cursor.png" // You'll need to add this image to your public folder
+          alt="Kitty cursor"
+          width={isPointer ? 40 : 35}
+          height={isPointer ? 40 : 35}
+          className="drop-shadow-lg transition-all duration-200"
+          priority
+        />
+        {isPointer && (
+          <div className="paw-print absolute bottom-[-2px] right-[-2px]">
+            <span className="block w-2 h-2 rounded-full bg-pink-400/70 animate-pulse"></span>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
