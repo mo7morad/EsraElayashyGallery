@@ -1019,3 +1019,33 @@ body {
 .cursor-ring.cursor-hover {
   display: none;
 }
+
+/* Background particles styles */
+@keyframes fade-frames {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-frames {
+  0% {
+    transform: scale3d(0.4, 0.4, 1);
+  }
+  50% {
+    transform: scale3d(2.2, 2.2, 1);
+  }
+  100% {
+    transform: scale3d(0.4, 0.4, 1);
+  }
+}
+
+.bg-dark-gradient {
+  background-color: #021027;
+  background: linear-gradient(to bottom, #021027, #1a1a2e);
+}

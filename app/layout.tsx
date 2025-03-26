@@ -3,6 +3,7 @@ import { Inter } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "./providers/theme-provider"
 import { DotCursor } from "@/components/ui/cursor"
+import { BackgroundParticles } from "@/components/ui/BackgroundParticles"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -33,6 +34,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <BackgroundParticles />
           <DotCursor />
           {children}
         </ThemeProvider>
