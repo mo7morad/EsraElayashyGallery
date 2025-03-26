@@ -332,6 +332,46 @@ const gallery: ImageType[] = [
     category: "paintings",
     type: 'image'
   },
+  {
+    src: "./images/36_3@August_7_2022.jpg",
+    alt: "Placeholder",
+    date: "August 7, 2022",
+    description: "",
+    category: "paintings",
+    type: 'image'
+  },
+  {
+    src: "./images/37@March_26_2025.jpg",
+    alt: "Placeholder",
+    date: "March 26, 2025",
+    description: "",
+    category: "paintings",
+    type: 'image'
+  },
+  {
+    src: "./images/38@March_26_2025.jpg",
+    alt: "Placeholder",
+    date: "March 26, 2025",
+    description: "",
+    category: "paintings",
+    type: 'image'
+  },
+  {
+    src: "./images/39@March_26_2025.jpg",
+    alt: "Placeholder",
+    date: "March 26, 2025",
+    description: "",
+    category: "paintings",
+    type: 'image'
+  },
+  {
+    src: "./images/40@March_26_2025.jpg",
+    alt: "Placeholder",
+    date: "March 26, 2025",
+    description: "",
+    category: "paintings",
+    type: 'image'
+  },
 
   
 
