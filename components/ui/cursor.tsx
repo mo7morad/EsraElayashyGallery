@@ -1,26 +1,115 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback, memo } from "react";
 import { motion } from "framer-motion";
 
+interface CursorState {
+  position: { x: number; y: number };
+  isHovering: boolean;
+  isClicking: boolean;
+}
+
+// Trail particle memo component for better performance
+const TrailParticle = memo(({ x, y, opacity }: { x: number; y: number; opacity: number }) => (
+  <motion.div
+    className="fixed pointer-events-none z-[998]"
+    style={{
+      left: x,
+      top: y,
+      opacity,
+      x: "-50%",
+      y: "-50%",
+      willChange: "transform, opacity"
+    }}
+  >
+    <div className="feminine-cursor-trail" />
+  </motion.div>
+));
+
+TrailParticle.displayName = 'TrailParticle';
+
+// Main cursor component
 export const DotCursor = () => {
-  const [position, setPosition] = useState({ x: -100, y: -100 });
-  const [isHovering, setIsHovering] = useState(false);
-  const [isClicking, setIsClicking] = useState(false);
+  // Combine related state into a single object for better performance
+  const [cursorState, setCursorState] = useState<CursorState>({
+    position: { x: -100, y: -100 },
+    isHovering: false,
+    isClicking: false
+  });
   const [isMobile, setIsMobile] = useState(true);
   const [isVisible, setIsVisible] = useState(false);
   const [sparkleCount, setSparkleCount] = useState(0);
+  
+  // Refs for performance optimization
   const lastPositionRef = useRef({ x: -100, y: -100 });
   const trailParticlesRef = useRef<Array<{x: number, y: number, opacity: number}>>([]);
+  const rafIdRef = useRef<number | null>(null);
 
+  // Detect pointer hover elements
+  const isHoverableElement = useCallback((target: HTMLElement): boolean => {
+    return target.tagName.toLowerCase() === 'button' || 
+      target.tagName.toLowerCase() === 'a' ||
+      target.closest('button') !== null ||
+      target.closest('a') !== null ||
+      target.getAttribute('role') === 'button' ||
+      window.getComputedStyle(target).cursor === 'pointer';
+  }, []);
+
+  // Update cursor position with optimization
+  const updateCursorPosition = useCallback((e: MouseEvent) => {
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+    }
+    
+    const newPosition = { x: e.clientX, y: e.clientY };
+    const moveDistance = Math.hypot(
+      newPosition.x - lastPositionRef.current.x,
+      newPosition.y - lastPositionRef.current.y
+    );
+    
+    // Only add trail particles when significant movement
+    if (moveDistance > 5) {
+      const newTrail = {
+        x: lastPositionRef.current.x,
+        y: lastPositionRef.current.y,
+        opacity: 0.7,
+      };
+      
+      trailParticlesRef.current = [
+        newTrail,
+        ...trailParticlesRef.current.slice(0, 5) // Keep only 6 trail particles
+      ];
+      
+      lastPositionRef.current = newPosition;
+    }
+    
+    // Throttle state updates with requestAnimationFrame
+    rafIdRef.current = requestAnimationFrame(() => {
+      setCursorState(prev => ({
+        ...prev,
+        position: newPosition
+      }));
+      
+      // Fade out trail particles
+      trailParticlesRef.current = trailParticlesRef.current
+        .map(p => ({
+          ...p,
+          opacity: p.opacity * 0.85
+        }))
+        .filter(p => p.opacity > 0.05);
+    });
+    
+    // Occasional sparkles for performance
+    if (Math.random() < 0.01) {
+      setSparkleCount(prev => prev + 1);
+    }
+  }, []);
+
+  // Initialize and cleanup
   useEffect(() => {
     // Check if device is mobile
-    const checkIfMobile = () => {
-      return window.matchMedia('(hover: none) and (pointer: coarse)').matches || 
-             'ontouchstart' in window;
-    };
-    
-    const isMobileDevice = checkIfMobile();
+    const isMobileDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches || 
+                          'ontouchstart' in window;
     setIsMobile(isMobileDevice);
     
     if (isMobileDevice) return;
@@ -28,110 +117,58 @@ export const DotCursor = () => {
     // Short delay to prevent initial position flash
     const timer = setTimeout(() => setIsVisible(true), 100);
 
-    // Use requestAnimationFrame for smoother cursor movement
-    let rafId: number | null = null;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-      }
-      
-      const newPosition = { x: e.clientX, y: e.clientY };
-      
-      // Update trail particles
-      const moveDistance = Math.hypot(
-        newPosition.x - lastPositionRef.current.x,
-        newPosition.y - lastPositionRef.current.y
-      );
-      
-      // Only add trail particles when the mouse moves enough
-      if (moveDistance > 5) {
-        const newTrail = {
-          x: lastPositionRef.current.x,
-          y: lastPositionRef.current.y,
-          opacity: 0.7,
-        };
-        
-        trailParticlesRef.current = [
-          newTrail,
-          ...trailParticlesRef.current.slice(0, 5) // Keep only 6 trail particles
-        ];
-        
-        lastPositionRef.current = newPosition;
-      }
-      
-      rafId = requestAnimationFrame(() => {
-        setPosition(newPosition);
-        
-        // Fade out trail particles
-        trailParticlesRef.current = trailParticlesRef.current.map(p => ({
-          ...p,
-          opacity: p.opacity * 0.85
-        })).filter(p => p.opacity > 0.05);
-      });
-      
-      // Occasional sparkles
-      if (Math.random() < 0.02) {
-        setSparkleCount(prev => prev + 1);
-      }
-    };
-
+    // Event handlers
     const handleElementHover = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      setIsHovering(
-        target.tagName.toLowerCase() === 'button' || 
-        target.tagName.toLowerCase() === 'a' ||
-        target.closest('button') !== null ||
-        target.closest('a') !== null ||
-        target.getAttribute('role') === 'button' ||
-        window.getComputedStyle(target).cursor === 'pointer'
-      );
+      setCursorState(prev => ({
+        ...prev,
+        isHovering: isHoverableElement(target)
+      }));
     };
 
     const handleMouseDown = () => {
-      setIsClicking(true);
-      setSparkleCount(prev => prev + 1);  // Create sparkle on click
+      setCursorState(prev => ({ ...prev, isClicking: true }));
+      setSparkleCount(prev => prev + 1);
     };
     
-    const handleMouseUp = () => setIsClicking(false);
+    const handleMouseUp = () => {
+      setCursorState(prev => ({ ...prev, isClicking: false }));
+    };
 
-    document.addEventListener("mousemove", handleMouseMove);
+    // Add event listeners
+    document.addEventListener("mousemove", updateCursorPosition, { passive: true });
     document.addEventListener("mouseover", handleElementHover);
     document.addEventListener("mousedown", handleMouseDown);
     document.addEventListener("mouseup", handleMouseUp);
 
+    // Cleanup function
     return () => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
       }
       clearTimeout(timer);
-      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mousemove", updateCursorPosition);
       document.removeEventListener("mouseover", handleElementHover);
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
     };
-  }, []);
+  }, [updateCursorPosition, isHoverableElement]);
 
   // Don't render on mobile or before positioning
   if (isMobile || !isVisible) return null;
 
+  const { position, isHovering, isClicking } = cursorState;
+
   return (
     <>
-      {/* Trail particles */}
+      {/* Trail particles - memoized for performance */}
       {trailParticlesRef.current.map((particle, i) => (
-        <motion.div
-          key={`trail-${i}-${particle.x}-${particle.y}`}
-          className="fixed pointer-events-none z-[998]"
-          style={{
-            left: particle.x,
-            top: particle.y,
-            opacity: particle.opacity,
-            x: "-50%",
-            y: "-50%"
-          }}
-        >
-          <div className="feminine-cursor-trail" />
-        </motion.div>
+        <TrailParticle 
+          key={`trail-${i}-${particle.x.toFixed(1)}-${particle.y.toFixed(1)}`}
+          x={particle.x}
+          y={particle.y}
+          opacity={particle.opacity}
+        />
       ))}
     
       {/* Main cursor */}
@@ -141,7 +178,8 @@ export const DotCursor = () => {
           left: position.x,
           top: position.y,
           x: "-50%",
-          y: "-50%"
+          y: "-50%",
+          willChange: "transform"
         }}
         animate={{
           scale: isClicking ? 0.85 : isHovering ? 1.1 : 1
@@ -179,7 +217,7 @@ export const DotCursor = () => {
             <div className="feminine-cursor-sparkle"></div>
           </div>
           
-          {/* Occasional sparkles */}
+          {/* Occasional sparkles - only render when needed */}
           {sparkleCount > 0 && (
             <div className="feminine-cursor-sparkle-burst" key={`sparkle-${sparkleCount}`}>
               {[...Array(8)].map((_, i) => (

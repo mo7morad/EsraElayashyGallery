@@ -13,9 +13,10 @@ interface Particle {
   duration: number
   delay: number
   scaleDelay: number
+  color: string // Added color property for variety
 }
 
-// Wrapped in memo to prevent unnecessary re-renders
+// Optimized particle with React.memo to prevent re-renders
 const ParticleItem = memo(({ particle }: { particle: Particle }) => (
   <motion.div
     className="absolute"
@@ -44,9 +45,9 @@ const ParticleItem = memo(({ particle }: { particle: Particle }) => (
       className="w-full h-full rounded-full"
       style={{
         backgroundImage: `radial-gradient(
-          hsl(180, 100%, 80%), 
-          hsl(180, 100%, 80%) 10%, 
-          hsla(180, 100%, 80%, 0) 56%)`,
+          ${particle.color}, 
+          ${particle.color} 10%, 
+          hsla(0, 0%, 100%, 0) 56%)`,
         mixBlendMode: "screen",
         willChange: 'transform, opacity',
       }}
@@ -69,15 +70,24 @@ ParticleItem.displayName = 'ParticleItem';
 export function BackgroundParticles() {
   const [mounted, setMounted] = useState(false);
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
   
-  // Create particles only once with useMemo
+  // Create particles with color variety
   const particles = useMemo(() => {
-    // Reduced from 200 to 100 particles for better performance
-    const particleCount = 100;
+    // Further reduced to 80 particles for better performance
+    const particleCount = 80;
     const newParticles: Particle[] = [];
     
+    // Color variations for visual interest
+    const colors = [
+      'hsl(180, 100%, 80%)', // Default cyan
+      'hsl(320, 100%, 80%)', // Pink
+      'hsl(220, 100%, 80%)', // Blue
+      'hsl(140, 100%, 80%)', // Green
+    ];
+    
     for (let i = 0; i < particleCount; i++) {
-      const size = Math.random() * 6 + 2; // slightly smaller size range
+      const size = Math.random() * 5 + 2; // smaller size range for better performance
       const startPositionX = Math.random() * 100;
       const startPositionY = Math.random() * 10 + 100;
       const endX = Math.random() * 100;
@@ -85,6 +95,7 @@ export function BackgroundParticles() {
       const duration = 28000 + Math.random() * 9000;
       const delay = Math.random() * 37000;
       const scaleDelay = Math.random() * 4000;
+      const color = colors[Math.floor(Math.random() * colors.length)];
       
       newParticles.push({
         id: i,
@@ -95,7 +106,8 @@ export function BackgroundParticles() {
         endY,
         duration,
         delay,
-        scaleDelay
+        scaleDelay,
+        color
       });
     }
     
@@ -116,27 +128,47 @@ export function BackgroundParticles() {
     setMounted(true);
     updateWindowSize();
     
-    // Add resize listener
-    window.addEventListener('resize', updateWindowSize);
-    return () => window.removeEventListener('resize', updateWindowSize);
+    // Check for reduced motion preference
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsReducedMotion(mediaQuery.matches);
+    
+    const handleReducedMotionChange = (e: MediaQueryListEvent) => {
+      setIsReducedMotion(e.matches);
+    };
+    
+    // Add event listeners with passive flag for performance
+    window.addEventListener('resize', updateWindowSize, { passive: true });
+    mediaQuery.addEventListener('change', handleReducedMotionChange);
+    
+    return () => {
+      window.removeEventListener('resize', updateWindowSize);
+      mediaQuery.removeEventListener('change', handleReducedMotionChange);
+    };
   }, [updateWindowSize]);
   
-  // Only render particles that are likely to be visible soon (simple windowing)
+  // Only render particles that are likely to be visible soon
   const visibleParticles = useMemo(() => {
-    if (!mounted || windowSize.width === 0) return [];
+    if (!mounted || windowSize.width === 0 || isReducedMotion) return [];
     
-    return particles.filter((particle) => {
-      // Simple heuristic - only render particles that will be visible soon
-      // This is a simplified approach; for complex scenarios consider react-window or react-virtualized
-      const isNearViewport = 
-        particle.delay / 1000 < 10 || // Will be active soon
-        particle.startPositionY < 150; // Close to the viewport
-      
-      return isNearViewport;
-    });
-  }, [mounted, particles, windowSize]);
+    // Filter particles for visibility and reduce quantity if on smaller screens
+    const scaleFactor = windowSize.width < 768 ? 0.7 : 1;
+    
+    return particles
+      .filter((_, i) => i % Math.round(1/scaleFactor) === 0) // Show fewer particles on smaller screens
+      .filter((particle) => {
+        // Simple heuristic - only render particles that will be visible soon
+        const isNearViewport = 
+          particle.delay / 1000 < 10 || // Will be active soon
+          particle.startPositionY < 150; // Close to the viewport
+        
+        return isNearViewport;
+      });
+  }, [mounted, particles, windowSize, isReducedMotion]);
   
   if (!mounted) return null;
+
+  // Don't render particles if user prefers reduced motion
+  if (isReducedMotion) return null;
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
