@@ -22,20 +22,179 @@ const TrailParticle = memo(({ x, y, opacity }: { x: number; y: number; opacity: 
       willChange: "transform, opacity"
     }}
   >
-    <div className="feminine-cursor-trail" />
+    <div className="butterfly-trail" />
   </motion.div>
 ));
 
 TrailParticle.displayName = 'TrailParticle';
 
-// Main cursor component
-export const DotCursor = () => {
+// Enhanced butterfly SVG component with gallery-inspired colors
+const ButterflySvg = memo(({ isHovering, isClicking }: { isHovering: boolean; isClicking: boolean }) => {
+  const flapSpeed = isHovering ? "0.5s" : isClicking ? "0.3s" : "1s";
+  
+  // Dynamic colors based on state - more gallery-themed
+  const colors = isHovering 
+    ? ["#FFABE1", "#FA26A0", "#F7ACCF"]  // Hovering colors - artistic pinks
+    : ["#C084FC", "#A855F7", "#E9D5FF"]; // Default colors - elegant purples
+  
+  return (
+    <svg
+      width="40"
+      height="40"
+      viewBox="0 0 100 100"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`butterfly-svg ${isHovering ? "hovering" : ""} ${isClicking ? "clicking" : ""}`}
+    >
+      {/* Left wing animation */}
+      <motion.path
+        d="M42,50 C30,20 5,10 2,35 C-1,60 30,60 42,50 Z"
+        fill={`url(#bflyLeftWingGradient)`}
+        stroke="#ffffff"
+        strokeWidth="1"
+        initial={{ rotate: -10 }}
+        animate={{ 
+          rotate: isClicking ? [-10, -30, -10] : [-10, -30, -10], 
+          scale: isClicking ? [1, 0.9, 1] : [1, 1.05, 1] 
+        }}
+        transition={{
+          duration: flapSpeed === "0.3s" ? 0.3 : flapSpeed === "0.5s" ? 0.5 : 1,
+          repeat: Infinity,
+          repeatType: "reverse",
+          ease: "easeInOut"
+        }}
+        style={{ originX: 0.95, originY: 0.5 }}
+      />
+      
+      {/* Right wing animation */}
+      <motion.path
+        d="M58,50 C70,20 95,10 98,35 C101,60 70,60 58,50 Z"
+        fill={`url(#bflyRightWingGradient)`}
+        stroke="#ffffff"
+        strokeWidth="1"
+        initial={{ rotate: 10 }}
+        animate={{ 
+          rotate: isClicking ? [10, 30, 10] : [10, 30, 10], 
+          scale: isClicking ? [1, 0.9, 1] : [1, 1.05, 1] 
+        }}
+        transition={{
+          duration: flapSpeed === "0.3s" ? 0.3 : flapSpeed === "0.5s" ? 0.5 : 1,
+          repeat: Infinity,
+          repeatType: "reverse",
+          ease: "easeInOut"
+        }}
+        style={{ originX: 0.05, originY: 0.5 }}
+      />
+      
+      {/* Butterfly body with gallery-inspired gradient */}
+      <motion.path
+        d="M48,30 C49,30 51,30 52,30 C53,40 53,50 53,60 C51,65 49,65 47,60 C47,50 47,40 48,30 Z"
+        fill={`url(#bflyBodyGradient)`}
+        stroke="#ffffff"
+        strokeWidth="0.5"
+      />
+      
+      {/* Antennae */}
+      <motion.path
+        d="M48,30 Q45,20 43,15"
+        stroke="#D9D9D9"
+        strokeWidth="1"
+        fill="none"
+      />
+      <motion.path
+        d="M52,30 Q55,20 57,15"
+        stroke="#D9D9D9"
+        strokeWidth="1"
+        fill="none"
+      />
+      <circle cx="43" cy="15" r="1.5" fill="#FFD4E9" />
+      <circle cx="57" cy="15" r="1.5" fill="#FFD4E9" />
+      
+      {/* Wing patterns - gallery-inspired dots and details */}
+      <circle cx="25" cy="30" r="2" fill="#ffffff" fillOpacity="0.8" />
+      <circle cx="15" cy="40" r="1.5" fill="#ffffff" fillOpacity="0.9" />
+      <circle cx="35" cy="25" r="1" fill="#ffffff" fillOpacity="0.7" />
+      
+      <circle cx="75" cy="30" r="2" fill="#ffffff" fillOpacity="0.8" />
+      <circle cx="85" cy="40" r="1.5" fill="#ffffff" fillOpacity="0.9" />
+      <circle cx="65" cy="25" r="1" fill="#ffffff" fillOpacity="0.7" />
+      
+      <path
+        d="M30,35 Q35,45 30,55"
+        stroke="#ffffff"
+        strokeWidth="0.5"
+        strokeOpacity="0.5"
+        fill="none"
+      />
+      
+      <path
+        d="M70,35 Q65,45 70,55"
+        stroke="#ffffff"
+        strokeWidth="0.5"
+        strokeOpacity="0.5"
+        fill="none"
+      />
+      
+      {/* Gradient definitions - unique IDs to prevent conflicts */}
+      <defs>
+        <radialGradient id="bflyLeftWingGradient" cx="0.5" cy="0.5" r="0.5" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={colors[0]} />
+          <stop offset="70%" stopColor={colors[1]} />
+          <stop offset="100%" stopColor={colors[2]} />
+        </radialGradient>
+        <radialGradient id="bflyRightWingGradient" cx="0.5" cy="0.5" r="0.5" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={colors[0]} />
+          <stop offset="70%" stopColor={colors[1]} />
+          <stop offset="100%" stopColor={colors[2]} />
+        </radialGradient>
+        <linearGradient id="bflyBodyGradient" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#6A0572" />
+          <stop offset="100%" stopColor="#AB83A1" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+});
+
+ButterflySvg.displayName = 'ButterflySvg';
+
+// Sparkle animation component with enhanced gallery-inspired sparkles
+const SparkleEffect = ({ sparkleKey }: { sparkleKey: number }) => {
+  return (
+    <div className="butterfly-sparkle-burst" key={`sparkle-${sparkleKey}`}>
+      {[...Array(12)].map((_, i) => (
+        <motion.div 
+          key={`spark-${i}`} 
+          className="butterfly-spark"
+          initial={{ 
+            rotate: i * 30,
+            scale: 0,
+            opacity: 1
+          }}
+          animate={{ 
+            y: -15,
+            scale: 1.5,
+            opacity: 0
+          }}
+          transition={{
+            duration: 0.8,
+            ease: "easeOut"
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
+// Main butterfly cursor component
+export const ButterflyFeministCursor = () => {
   // Combine related state into a single object for better performance
   const [cursorState, setCursorState] = useState<CursorState>({
     position: { x: -100, y: -100 },
     isHovering: false,
     isClicking: false
   });
+  
   const [isMobile, setIsMobile] = useState(true);
   const [isVisible, setIsVisible] = useState(false);
   const [sparkleCount, setSparkleCount] = useState(0);
@@ -100,7 +259,7 @@ export const DotCursor = () => {
     });
     
     // Occasional sparkles for performance
-    if (Math.random() < 0.01) {
+    if (Math.random() < 0.008) {  // Slightly increased chance for more magical effect
       setSparkleCount(prev => prev + 1);
     }
   }, []);
@@ -182,57 +341,23 @@ export const DotCursor = () => {
           willChange: "transform"
         }}
         animate={{
-          scale: isClicking ? 0.85 : isHovering ? 1.1 : 1
+          scale: isClicking ? 0.85 : isHovering ? 1.15 : 1
         }}
         transition={{
           duration: 0.15,
           ease: "easeOut"
         }}
       >
-        {/* Enhanced feminine cursor design */}
-        <div className="feminine-cursor-container">
-          <div className={`feminine-cursor-outer ${isHovering ? "hovering" : ""} ${isClicking ? "clicking" : ""}`}>
-            {/* Secondary petals */}
-            <div className="feminine-cursor-secondary-petals">
-              {[...Array(4)].map((_, i) => (
-                <div key={`secondary-${i}`} className="feminine-cursor-secondary-petal" style={{ 
-                  transform: `rotate(${(i * 90) + 45}deg)` 
-                }}></div>
-              ))}
-            </div>
-            
-            {/* Main petals */}
-            <div className="feminine-cursor-petals">
-              {[...Array(8)].map((_, i) => (
-                <div key={`main-${i}`} className="feminine-cursor-petal" style={{ 
-                  transform: `rotate(${i * 45}deg)` 
-                }}></div>
-              ))}
-            </div>
-          </div>
+        {/* Enhanced SVG butterfly cursor */}
+        <div className="butterfly-svg-container">
+          <ButterflySvg isHovering={isHovering} isClicking={isClicking} />
           
-          {/* Inner part with enhanced styling */}
-          <div className={`feminine-cursor-inner ${isHovering ? "hovering" : ""} ${isClicking ? "clicking" : ""}`}>
-            <div className="feminine-cursor-glow"></div>
-            <div className="feminine-cursor-sparkle"></div>
-          </div>
-          
-          {/* Occasional sparkles - only render when needed */}
-          {sparkleCount > 0 && (
-            <div className="feminine-cursor-sparkle-burst" key={`sparkle-${sparkleCount}`}>
-              {[...Array(8)].map((_, i) => (
-                <div 
-                  key={`spark-${i}`} 
-                  className="feminine-cursor-spark"
-                  style={{
-                    transform: `rotate(${i * 45}deg) translateY(-15px)`
-                  }}
-                />
-              ))}
-            </div>
-          )}
+          {/* Sparkles on click */}
+          {sparkleCount > 0 && <SparkleEffect sparkleKey={sparkleCount} />}
         </div>
       </motion.div>
     </>
   );
 };
+
+export default ButterflyFeministCursor;
