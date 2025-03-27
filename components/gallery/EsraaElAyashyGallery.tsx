@@ -501,44 +501,30 @@ const slideVariants = {
   })
 };
 
-// Extract common animations
-const floatingAnimation = {
-  y: [0, -5, 0],
-  rotate: [0, 5, 0],
-  scale: [1, 1.1, 1]
-};
 
-const floatingTransition = {
-  repeat: Infinity,
-  duration: 3,
-  ease: "easeInOut"
-};
 
-// Second animation for the second tulip
-const floatingAnimation2 = {
-  y: [0, -5, 0],
-  rotate: [0, -5, 0], // Different rotation direction
-  scale: [1, 1.1, 1]
-};
+// Create a consolidated floating animation function to reduce code duplication
+const createFloatingAnimation = (rotationDirection: number, delayTime = 0) => ({
+  animation: {
+    y: [0, -5, 0],
+    rotate: [0, rotationDirection, 0],
+    scale: [1, 1.1, 1]
+  },
+  transition: {
+    repeat: Infinity,
+    duration: 3,
+    ease: "easeInOut",
+    delay: delayTime
+  }
+});
 
-const floatingTransition2 = {
-  repeat: Infinity,
-  duration: 3,
-  ease: "easeInOut",
-  delay: 1.5 // Add delay for alternating effect
-};
-
-// Reusable NavigationButton component
-const NavigationButton = ({ onClick, icon, direction }: { onClick: () => void; icon: JSX.Element; direction?: string }) => (
+// Reusable NavigationButton component - optimized version
+const NavigationButton = ({ onClick, icon }: { onClick: () => void; icon: JSX.Element }) => (
   <Button
     variant="ghost"
     size="icon"
     onClick={onClick}
-    className={cn(
-      "pointer-events-auto bg-gray-900/50 hover:bg-gray-900/80 backdrop-blur-sm text-white rounded-full p-3",
-      direction === "prev" && "rotate-180" // Example: Add rotation for "prev" direction
-    )}
-    data-direction={direction} // Optional: Add a data attribute for debugging or styling
+    className="pointer-events-auto bg-gray-900/50 hover:bg-gray-900/80 backdrop-blur-sm text-white rounded-full p-3"
   >
     {icon}
   </Button>
@@ -598,6 +584,10 @@ export function ModernDarkArtGalleryComponent() {
   const handleItemLoad = (src: string) => {
     setLoadedItems(prev => new Set(prev).add(src))
   }
+
+  // Replace separate animation objects with consolidated ones
+  const floatingAnimProps = createFloatingAnimation(5);
+  const floatingAnimProps2 = createFloatingAnimation(-5, 1.5);
 
   return (
     <div className="min-h-screen bg-gray-900 text-white overflow-hidden">
@@ -712,8 +702,8 @@ export function ModernDarkArtGalleryComponent() {
             
             <div className="flex items-center justify-center space-x-2">
               <motion.span
-                animate={floatingAnimation}
-                transition={floatingTransition}
+                animate={floatingAnimProps.animation}
+                transition={floatingAnimProps.transition}
                 className="inline-block"
               >
                 🌷
@@ -722,8 +712,8 @@ export function ModernDarkArtGalleryComponent() {
                 Like Tulips or more tender
               </p>
               <motion.span
-                animate={floatingAnimation2}
-                transition={floatingTransition2}
+                animate={floatingAnimProps2.animation}
+                transition={floatingAnimProps2.transition}
                 className="inline-block"
               >
                 🌷
@@ -1011,12 +1001,10 @@ export function ModernDarkArtGalleryComponent() {
                   {/* Navigation buttons */}
                   <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between pointer-events-none px-4">
                     <NavigationButton 
-                      direction="prev" 
                       onClick={handlePrevious} 
                       icon={<ChevronLeft className="h-8 w-8" />} 
                     />
                     <NavigationButton 
-                      direction="next" 
                       onClick={handleNext} 
                       icon={<ChevronRight className="h-8 w-8" />} 
                     />
