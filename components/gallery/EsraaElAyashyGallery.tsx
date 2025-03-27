@@ -24,6 +24,10 @@ type ImageType = {
   type: 'image' | 'video'
 }
 
+// Extract common descriptions
+const pyramidDescription = "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️";
+const pictureDescription = "A picture is a poem without words ... 🌌💙 \n -Horace";
+
 // Move images array outside component to prevent recreation on each render
 const gallery: ImageType[] = [
   {
@@ -79,7 +83,7 @@ const gallery: ImageType[] = [
     src: "./images/7@April_5_2021.jpg",
     alt: "Hand with dandelion tattoo and pyramids",
     date: "April 5, 2021",
-    description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
+    description: pyramidDescription,
     category: "paintings",
     type: 'image'
   },
@@ -87,7 +91,7 @@ const gallery: ImageType[] = [
     src: "./images/8@April_5_2021.jpg",
     alt: "Pyramids view from golf course",
     date: "April 5, 2021",
-    description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
+    description: pyramidDescription,
     category: "paintings",
     type: 'image'
   },
@@ -95,7 +99,7 @@ const gallery: ImageType[] = [
     src: "./images/9@April_5_2021.jpg",
     alt: "Close-up of pyramid stones",
     date: "April 5, 2021",
-    description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
+    description: pyramidDescription,
     category: "paintings",
     type: 'image'
   },
@@ -103,7 +107,7 @@ const gallery: ImageType[] = [
     src: "./images/10@April_5_2021.jpg",
     alt: "Pyramid architectural detail",
     date: "April 5, 2021",
-    description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
+    description: pyramidDescription,
     category: "paintings",
     type: 'image'
   },
@@ -111,7 +115,7 @@ const gallery: ImageType[] = [
     src: "./images/11@April_5_2021.jpg",
     alt: "Pyramids at sunset",
     date: "April 5, 2021",
-    description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
+    description: pyramidDescription,
     category: "paintings",
     type: 'image'
   },
@@ -119,7 +123,7 @@ const gallery: ImageType[] = [
     src: "./images/12@April_5_2021.jpg",
     alt: "Pyramids with stars",
     date: "April 5, 2021",
-    description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
+    description: pyramidDescription,
     category: "paintings",
     type: 'image'
   },
@@ -127,7 +131,7 @@ const gallery: ImageType[] = [
     src: "./images/13@April_5_2021.jpg",
     alt: "Pyramids with camels",
     date: "April 5, 2021",
-    description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
+    description: pyramidDescription,
     category: "paintings",
     type: 'image'
   },
@@ -135,7 +139,7 @@ const gallery: ImageType[] = [
     src: "./images/14@April_5_2021.jpg",
     alt: "Pyramids with tourists",
     date: "April 5, 2021",
-    description: "One of the seven ancient wonders of the world, the great pyramids of Giza are marvelous feats of architecture 🤩 Here is Egypt 🇪🇬, the mother of the world and the country of civilization Proud to be Egyptian ♥️",
+    description: pyramidDescription,
     category: "paintings",
     type: 'image'
   },
@@ -159,7 +163,7 @@ const gallery: ImageType[] = [
     src: "./images/17@May_5_2021.jpg",
     alt: "Artistic view of pyramids",
     date: "May 5, 2021",
-    description: "A picture is a poem without words ... 🌌💙 \n -Horace",
+    description: pictureDescription,
     category: "paintings",
     type: 'image'
   },
@@ -167,7 +171,7 @@ const gallery: ImageType[] = [
     src: "./images/18@May_5_2021.jpg",
     alt: "Pyramids with clouds",
     date: "May 5, 2021",
-    description: "A picture is a poem without words ... 🌌💙 \n -Horace",
+    description: pictureDescription,
     category: "paintings",
     type: 'image'
   },
@@ -175,7 +179,7 @@ const gallery: ImageType[] = [
     src: "./images/19@May_5_2021.jpg",
     alt: "Pyramids with sunset",
     date: "May 5, 2021",
-    description: "A picture is a poem without words ... 🌌💙 \n -Horace",
+    description: pictureDescription,
     category: "paintings",
     type: 'image'
   },
@@ -183,7 +187,7 @@ const gallery: ImageType[] = [
     src: "./images/20@May_5_2021.jpg",
     alt: "Pyramids with stars",
     date: "May 5, 2021",
-    description: "A picture is a poem without words ... 🌌💙 \n -Horace",
+    description: pictureDescription,
     category: "paintings",
     type: 'image'
   },
@@ -191,7 +195,7 @@ const gallery: ImageType[] = [
     src: "./images/21@May_5_2021.jpg",
     alt: "Pyramids with tourists",
     date: "May 5, 2021",
-    description: "A picture is a poem without words ... 🌌💙 \n -Horace",
+    description: pictureDescription,
     category: "paintings",
     type: 'image'
   },
@@ -199,7 +203,7 @@ const gallery: ImageType[] = [
     src: "./images/22@May_5_2021.jpg",
     alt: "Pyramids with camels",
     date: "May 5, 2021",
-    description: "A picture is a poem without words ... 🌌💙 \n -Horace",
+    description: pictureDescription,
     category: "paintings",
     type: 'image'
   },
@@ -207,7 +211,7 @@ const gallery: ImageType[] = [
     src: "./images/23@May_5_2021.jpg",
     alt: "Pyramids with sunset",
     date: "May 5, 2021",
-    description: "A picture is a poem without words ... 🌌💙 \n -Horace",
+    description: pictureDescription,
     category: "paintings",
     type: 'image'
   },
@@ -336,38 +340,6 @@ const gallery: ImageType[] = [
     src: "./images/36_3@August_7_2022.jpg",
     alt: "Placeholder",
     date: "August 7, 2022",
-    description: "",
-    category: "paintings",
-    type: 'image'
-  },
-  {
-    src: "./images/37@March_26_2025.jpg",
-    alt: "Placeholder",
-    date: "March 26, 2025",
-    description: "",
-    category: "paintings",
-    type: 'image'
-  },
-  {
-    src: "./images/38@March_26_2025.jpg",
-    alt: "Placeholder",
-    date: "March 26, 2025",
-    description: "",
-    category: "paintings",
-    type: 'image'
-  },
-  {
-    src: "./images/39@March_26_2025.jpg",
-    alt: "Placeholder",
-    date: "March 26, 2025",
-    description: "",
-    category: "paintings",
-    type: 'image'
-  },
-  {
-    src: "./images/40@March_26_2025.jpg",
-    alt: "Placeholder",
-    date: "March 26, 2025",
     description: "",
     category: "paintings",
     type: 'image'
@@ -528,6 +500,49 @@ const slideVariants = {
     opacity: 0
   })
 };
+
+// Extract common animations
+const floatingAnimation = {
+  y: [0, -5, 0],
+  rotate: [0, 5, 0],
+  scale: [1, 1.1, 1]
+};
+
+const floatingTransition = {
+  repeat: Infinity,
+  duration: 3,
+  ease: "easeInOut"
+};
+
+// Second animation for the second tulip
+const floatingAnimation2 = {
+  y: [0, -5, 0],
+  rotate: [0, -5, 0], // Different rotation direction
+  scale: [1, 1.1, 1]
+};
+
+const floatingTransition2 = {
+  repeat: Infinity,
+  duration: 3,
+  ease: "easeInOut",
+  delay: 1.5 // Add delay for alternating effect
+};
+
+// Reusable NavigationButton component
+const NavigationButton = ({ onClick, icon, direction }: { onClick: () => void; icon: JSX.Element; direction?: string }) => (
+  <Button
+    variant="ghost"
+    size="icon"
+    onClick={onClick}
+    className={cn(
+      "pointer-events-auto bg-gray-900/50 hover:bg-gray-900/80 backdrop-blur-sm text-white rounded-full p-3",
+      direction === "prev" && "rotate-180" // Example: Add rotation for "prev" direction
+    )}
+    data-direction={direction} // Optional: Add a data attribute for debugging or styling
+  >
+    {icon}
+  </Button>
+);
 
 export function ModernDarkArtGalleryComponent() {
   const [selectedItem, setSelectedItem] = useState<number | null>(null)
@@ -697,16 +712,8 @@ export function ModernDarkArtGalleryComponent() {
             
             <div className="flex items-center justify-center space-x-2">
               <motion.span
-                animate={{ 
-                  y: [0, -5, 0],
-                  rotate: [0, 5, 0],
-                  scale: [1, 1.1, 1]
-                }}
-                transition={{ 
-                  repeat: Infinity,
-                  duration: 3,
-                  ease: "easeInOut"
-                }}
+                animate={floatingAnimation}
+                transition={floatingTransition}
                 className="inline-block"
               >
                 🌷
@@ -715,17 +722,8 @@ export function ModernDarkArtGalleryComponent() {
                 Like Tulips or more tender
               </p>
               <motion.span
-                animate={{ 
-                  y: [0, -5, 0],
-                  rotate: [0, -5, 0],
-                  scale: [1, 1.1, 1]
-                }}
-                transition={{ 
-                  repeat: Infinity,
-                  duration: 3,
-                  ease: "easeInOut",
-                  delay: 1.5
-                }}
+                animate={floatingAnimation2}
+                transition={floatingTransition2}
                 className="inline-block"
               >
                 🌷
@@ -939,7 +937,7 @@ export function ModernDarkArtGalleryComponent() {
                             style={{ objectFit: "contain" }}
                             sizes="95vw"
                             quality={100}
-                            priority
+                            priority={selectedItem < 5} // Only prioritize the first few images
                             onLoadingComplete={() => setIsLoading(false)}
                             className={cn(
                               "select-none w-full h-full transition-opacity duration-300",
@@ -1012,22 +1010,16 @@ export function ModernDarkArtGalleryComponent() {
 
                   {/* Navigation buttons */}
                   <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between pointer-events-none px-4">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={handlePrevious}
-                      className="pointer-events-auto bg-gray-900/50 hover:bg-gray-900/80 backdrop-blur-sm text-white rounded-full p-3"
-                    >
-                      <ChevronLeft className="h-8 w-8" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={handleNext}
-                      className="pointer-events-auto bg-gray-900/50 hover:bg-gray-900/80 backdrop-blur-sm text-white rounded-full p-3"
-                    >
-                      <ChevronRight className="h-8 w-8" />
-                    </Button>
+                    <NavigationButton 
+                      direction="prev" 
+                      onClick={handlePrevious} 
+                      icon={<ChevronLeft className="h-8 w-8" />} 
+                    />
+                    <NavigationButton 
+                      direction="next" 
+                      onClick={handleNext} 
+                      icon={<ChevronRight className="h-8 w-8" />} 
+                    />
                   </div>
 
                   {/* Close button */}
