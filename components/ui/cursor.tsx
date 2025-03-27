@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback, memo } from "react";
+import { useEffect, useState, useRef, useCallback, memo, useMemo } from "react";
 import { motion } from "framer-motion";
 
 interface CursorState {
@@ -29,13 +29,26 @@ const TrailParticle = memo(({ x, y, opacity }: { x: number; y: number; opacity: 
 TrailParticle.displayName = 'TrailParticle';
 
 // Enhanced butterfly SVG component with gallery-inspired colors
-const ButterflySvg = memo(({ isHovering, isClicking }: { isHovering: boolean; isClicking: boolean }) => {
+const ButterflySvg = memo(({ 
+  isHovering, 
+  isClicking, 
+  instanceId 
+}: { 
+  isHovering: boolean; 
+  isClicking: boolean;
+  instanceId: string;
+}) => {
   const flapSpeed = isHovering ? "0.5s" : isClicking ? "0.3s" : "1s";
   
   // Dynamic colors based on state - more gallery-themed
   const colors = isHovering 
     ? ["#FFABE1", "#FA26A0", "#F7ACCF"]  // Hovering colors - artistic pinks
     : ["#C084FC", "#A855F7", "#E9D5FF"]; // Default colors - elegant purples
+  
+  // Make gradient IDs unique per component instance
+  const leftWingGradientId = `bflyLeftWingGradient-${instanceId}`;
+  const rightWingGradientId = `bflyRightWingGradient-${instanceId}`;
+  const bodyGradientId = `bflyBodyGradient-${instanceId}`;
   
   return (
     <svg
@@ -49,7 +62,7 @@ const ButterflySvg = memo(({ isHovering, isClicking }: { isHovering: boolean; is
       {/* Left wing animation */}
       <motion.path
         d="M42,50 C30,20 5,10 2,35 C-1,60 30,60 42,50 Z"
-        fill={`url(#bflyLeftWingGradient)`}
+        fill={`url(#${leftWingGradientId})`}
         stroke="#ffffff"
         strokeWidth="1"
         initial={{ rotate: -10 }}
@@ -69,7 +82,7 @@ const ButterflySvg = memo(({ isHovering, isClicking }: { isHovering: boolean; is
       {/* Right wing animation */}
       <motion.path
         d="M58,50 C70,20 95,10 98,35 C101,60 70,60 58,50 Z"
-        fill={`url(#bflyRightWingGradient)`}
+        fill={`url(#${rightWingGradientId})`}
         stroke="#ffffff"
         strokeWidth="1"
         initial={{ rotate: 10 }}
@@ -89,7 +102,7 @@ const ButterflySvg = memo(({ isHovering, isClicking }: { isHovering: boolean; is
       {/* Butterfly body with gallery-inspired gradient */}
       <motion.path
         d="M48,30 C49,30 51,30 52,30 C53,40 53,50 53,60 C51,65 49,65 47,60 C47,50 47,40 48,30 Z"
-        fill={`url(#bflyBodyGradient)`}
+        fill={`url(#${bodyGradientId})`}
         stroke="#ffffff"
         strokeWidth="0.5"
       />
@@ -137,17 +150,17 @@ const ButterflySvg = memo(({ isHovering, isClicking }: { isHovering: boolean; is
       
       {/* Gradient definitions - unique IDs to prevent conflicts */}
       <defs>
-        <radialGradient id="bflyLeftWingGradient" cx="0.5" cy="0.5" r="0.5" gradientUnits="userSpaceOnUse">
+        <radialGradient id={leftWingGradientId} cx="0.5" cy="0.5" r="0.5" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor={colors[0]} />
           <stop offset="70%" stopColor={colors[1]} />
           <stop offset="100%" stopColor={colors[2]} />
         </radialGradient>
-        <radialGradient id="bflyRightWingGradient" cx="0.5" cy="0.5" r="0.5" gradientUnits="userSpaceOnUse">
+        <radialGradient id={rightWingGradientId} cx="0.5" cy="0.5" r="0.5" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor={colors[0]} />
           <stop offset="70%" stopColor={colors[1]} />
           <stop offset="100%" stopColor={colors[2]} />
         </radialGradient>
-        <linearGradient id="bflyBodyGradient" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={bodyGradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#6A0572" />
           <stop offset="100%" stopColor="#AB83A1" />
         </linearGradient>
@@ -188,6 +201,9 @@ const SparkleEffect = ({ sparkleKey }: { sparkleKey: number }) => {
 
 // Main butterfly cursor component
 export const ButterflyFeministCursor = () => {
+  // Generate a unique ID for this component instance
+  const instanceId = useMemo(() => Math.random().toString(36).substring(2, 9), []);
+  
   // Combine related state into a single object for better performance
   const [cursorState, setCursorState] = useState<CursorState>({
     position: { x: -100, y: -100 },
@@ -206,6 +222,8 @@ export const ButterflyFeministCursor = () => {
 
   // Detect pointer hover elements
   const isHoverableElement = useCallback((target: HTMLElement): boolean => {
+    if (!target) return false;
+    
     return target.tagName.toLowerCase() === 'button' || 
       target.tagName.toLowerCase() === 'a' ||
       target.closest('button') !== null ||
@@ -266,55 +284,69 @@ export const ButterflyFeministCursor = () => {
 
   // Initialize and cleanup
   useEffect(() => {
-    // Check if device is mobile
-    const isMobileDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches || 
-                          'ontouchstart' in window;
-    setIsMobile(isMobileDevice);
-    
-    if (isMobileDevice) return;
+    try {
+      // Check if we're in a browser environment
+      if (typeof window === 'undefined') return;
+      
+      // Check if device is mobile
+      const isMobileDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches || 
+                            'ontouchstart' in window;
+      setIsMobile(isMobileDevice);
+      
+      if (isMobileDevice) return;
 
-    // Short delay to prevent initial position flash
-    const timer = setTimeout(() => setIsVisible(true), 100);
+      // Short delay to prevent initial position flash
+      const timer = setTimeout(() => setIsVisible(true), 100);
 
-    // Event handlers
-    const handleElementHover = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      setCursorState(prev => ({
-        ...prev,
-        isHovering: isHoverableElement(target)
-      }));
-    };
+      // Event handlers
+      const handleElementHover = (e: MouseEvent) => {
+        try {
+          const target = e.target as HTMLElement;
+          if (!target) return;
+          
+          setCursorState(prev => ({
+            ...prev,
+            isHovering: isHoverableElement(target)
+          }));
+        } catch (err) {
+          console.error('Error in hover handler:', err);
+        }
+      };
 
-    const handleMouseDown = () => {
-      setCursorState(prev => ({ ...prev, isClicking: true }));
-      setSparkleCount(prev => prev + 1);
-    };
-    
-    const handleMouseUp = () => {
-      setCursorState(prev => ({ ...prev, isClicking: false }));
-    };
+      const handleMouseDown = () => {
+        setCursorState(prev => ({ ...prev, isClicking: true }));
+        setSparkleCount(prev => prev + 1);
+      };
+      
+      const handleMouseUp = () => {
+        setCursorState(prev => ({ ...prev, isClicking: false }));
+      };
 
-    // Add event listeners
-    document.addEventListener("mousemove", updateCursorPosition, { passive: true });
-    document.addEventListener("mouseover", handleElementHover);
-    document.addEventListener("mousedown", handleMouseDown);
-    document.addEventListener("mouseup", handleMouseUp);
+      // Add event listeners
+      document.addEventListener("mousemove", updateCursorPosition, { passive: true });
+      document.addEventListener("mouseover", handleElementHover);
+      document.addEventListener("mousedown", handleMouseDown);
+      document.addEventListener("mouseup", handleMouseUp);
 
-    // Cleanup function
-    return () => {
-      if (rafIdRef.current !== null) {
-        cancelAnimationFrame(rafIdRef.current);
-      }
-      clearTimeout(timer);
-      document.removeEventListener("mousemove", updateCursorPosition);
-      document.removeEventListener("mouseover", handleElementHover);
-      document.removeEventListener("mousedown", handleMouseDown);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
+      // Cleanup function
+      return () => {
+        if (rafIdRef.current !== null) {
+          cancelAnimationFrame(rafIdRef.current);
+        }
+        clearTimeout(timer);
+        document.removeEventListener("mousemove", updateCursorPosition);
+        document.removeEventListener("mouseover", handleElementHover);
+        document.removeEventListener("mousedown", handleMouseDown);
+        document.removeEventListener("mouseup", handleMouseUp);
+      };
+    } catch (err) {
+      console.error('Error in cursor effect setup:', err);
+      return () => {};
+    }
   }, [updateCursorPosition, isHoverableElement]);
 
-  // Don't render on mobile or before positioning
-  if (isMobile || !isVisible) return null;
+  // Don't render on mobile or before positioning or if running on server
+  if (typeof window === 'undefined' || isMobile || !isVisible) return null;
 
   const { position, isHovering, isClicking } = cursorState;
 
@@ -350,7 +382,11 @@ export const ButterflyFeministCursor = () => {
       >
         {/* Enhanced SVG butterfly cursor */}
         <div className="butterfly-svg-container">
-          <ButterflySvg isHovering={isHovering} isClicking={isClicking} />
+          <ButterflySvg 
+            isHovering={isHovering} 
+            isClicking={isClicking} 
+            instanceId={instanceId}
+          />
           
           {/* Sparkles on click */}
           {sparkleCount > 0 && <SparkleEffect sparkleKey={sparkleCount} />}
@@ -359,5 +395,8 @@ export const ButterflyFeministCursor = () => {
     </>
   );
 };
+
+// Add alias export for DotCursor to fix the import error in layout.tsx
+export const DotCursor = ButterflyFeministCursor;
 
 export default ButterflyFeministCursor;
