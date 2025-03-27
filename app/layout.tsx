@@ -46,9 +46,10 @@ export const metadata: Metadata = {
       { url: './apple-icon.png', sizes: '180x180' }
     ],
   },
-  verification: {
-    google: 'verification_token',
-  }
+verification: {
+  google: 'vXqyz8bPbsQjIuDyK0GvYrln0HzcDYEltLR8ag0jKy4',
+}
+
 }
 
 export default function RootLayout({
