@@ -1,10 +1,10 @@
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: "About Esra ElAyashy | Artist Profile",
+  title: "Esra ElAyashy",
   description: "Learn about Esra ElAyashy, a talented artist and photographer whose work captures the rich cultural heritage and natural beauty of Egypt through a unique perspective.",
   openGraph: {
-    title: "About Esra ElAyashy | Artist Profile",
+    title: "Esra ElAyashy",
     description: "Learn about Esra ElAyashy, a talented artist and photographer whose work captures the rich cultural heritage and natural beauty of Egypt.",
     images: [
       {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "About Esra ElAyashy | Artist Profile",
+    title: "Esra ElAyashy",
     description: "Learn about Esra ElAyashy, a talented artist and photographer from Egypt.",
     images: ['/images/esra-profile.jpg'],
   }
