@@ -8,12 +8,46 @@ import { BackgroundParticles } from "@/components/ui/BackgroundParticles"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Esra Elayashy",
-  description: "Esra Elayshy's Gallery",
+  title: "Esra Elayashy | Egyptian Artist & Photographer",
+  description: "Explore Esra Elayashy's gallery showcasing Egyptian art, photography, and cultural heritage. Discover unique perspectives on landscapes, ancient artifacts, and modern life in Egypt.",
+  keywords: ["Esra Elayashy", "Egyptian artist", "photography", "Giza pyramids", "Egyptian art", "Egyptian culture", "Arabic art"],
+  metadataBase: new URL('https://esraelayashy.me'),
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://esraelayashy.me',
+    title: 'Esra Elayashy | Egyptian Artist & Photographer',
+    description: 'Explore Esra Elayashy\'s gallery showcasing Egyptian art, photography, and cultural heritage.',
+    siteName: 'Esra Elayashy Gallery',
+    images: [
+      {
+        url: '/images/main.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Esra Elayashy - Artist & Photographer',
+      }
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Esra Elayashy | Egyptian Artist & Photographer',
+    description: 'Explore Esra Elayashy\'s gallery showcasing Egyptian art, photography, and cultural heritage.',
+    images: ['/images/main.jpg'],
+    creator: '@esraa_elayashy',
+  },
   icons: {
     icon: [
       { url: './esraa-favicon.svg', type: 'image/svg+xml' }
-    ]
+    ],
+    apple: [
+      { url: './apple-icon.png', sizes: '180x180' }
+    ],
+  },
+  verification: {
+    google: 'verification_token',
   }
 }
 
@@ -26,6 +60,10 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="icon" href="./esraa-favicon.svg" type="image/svg+xml" />
+        <link rel="canonical" href="https://esraelayashy.me" />
+        <meta name="author" content="Esra Elayashy" />
+        <meta name="robots" content="index, follow" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </head>
       <body className={inter.className}>
         <ThemeProvider
@@ -36,6 +74,25 @@ export default function RootLayout({
         >
           <BackgroundParticles />
           <DotCursor />
+          {/* JSON-LD structured data for artist */}
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "Person",
+                "name": "Esra Elayashy",
+                "url": "https://esraelayashy.me",
+                "image": "https://esraelayashy.me/images/main.jpg",
+                "sameAs": [
+                  "https://www.instagram.com/esraa_elayashy/"
+                ],
+                "jobTitle": "Artist & Photographer",
+                "nationality": "Egyptian",
+                "description": "Egyptian artist and photographer capturing the beauty of Egyptian landscapes, ancient artifacts, and modern life."
+              })
+            }}
+          />
           {children}
         </ThemeProvider>
       </body>

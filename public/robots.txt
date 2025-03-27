@@ -1,0 +1,6 @@
+# Robots.txt for Esra Elayashy Gallery
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://esraelayashy.me/sitemap.xml

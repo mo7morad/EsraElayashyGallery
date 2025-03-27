@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://esraelayashy.me</loc>
+    <lastmod>2024-04-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://esraelayashy.me/images/main.jpg</image:loc>
+      <image:title>Esra Elayashy - Artist & Photographer</image:title>
+      <image:caption>Egyptian artist and photographer showcasing cultural heritage</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://esraelayashy.me/info</loc>
+    <lastmod>2024-04-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://esraelayashy.me/images/selfie@27_May_2022.jpg</image:loc>
+      <image:title>About Esra Elayashy</image:title>
+      <image:caption>Profile of Esra Elayashy, Egyptian artist and photographer</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://esraelayashy.me/contact</loc>
+    <lastmod>2024-04-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>

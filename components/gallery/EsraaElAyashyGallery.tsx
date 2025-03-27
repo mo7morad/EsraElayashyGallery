@@ -28,7 +28,7 @@ type ImageType = {
 const gallery: ImageType[] = [
   {
     src: "./images/1@January_28_2015.JPG",
-    alt: "Sunset view over the Nile River",
+    alt: "Egyptian sunset view over the Nile River captured by Esra Elayashy on January 28, 2015",
     date: "January 28, 2015",
     description: "Taken by Me 🙈❤",
     category: "paintings",
@@ -36,7 +36,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/2@November_21_2016.jpg",
-    alt: "Seashells with decorative sandal",
+    alt: "Egyptian beach scene with seashells and decorative sandal by Esra Elayashy",
     date: "November 21, 2016",
     description: "Beach 🌞🌊🐚",
     category: "paintings",
