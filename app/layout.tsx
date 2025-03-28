@@ -4,12 +4,13 @@ import "./globals.css"
 import { ThemeProvider } from "./providers/theme-provider"
 import { DotCursor } from "@/components/ui/cursor"
 import { BackgroundParticles } from "@/components/ui/BackgroundParticles"
+<meta name="theme-color" content="#121212" />
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
   title: "Esra Elayashy | Egyptian Artist & Photographer",
-  description: "Explore Esra Elayashy's gallery showcasing Egyptian art, photography, and cultural heritage. Discover unique perspectives on landscapes, ancient artifacts, and modern life in Egypt.",
+  description: "Immerse yourself in Esra Elayashy's stunning gallery, featuring a mesmerizing collection of art, photography, and paintings. Discover a world of creativity through captivating and expressive masterpieces.",
   keywords: ["Esra Elayashy", "Egyptian artist", "photography", "Giza pyramids", "Egyptian art", "Egyptian culture", "Arabic art"],
   metadataBase: new URL('https://esraelayashy.me'),
   alternates: {
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://esraelayashy.me',
     title: 'Esra Elayashy | Egyptian Artist & Photographer',
-    description: 'Explore Esra Elayashy\'s gallery showcasing Egyptian art, photography, and cultural heritage.',
+    description: 'Immerse yourself in Esra Elayashy\'s stunning gallery, featuring a mesmerizing collection of art, photography, and paintings. Discover a world of creativity through captivating and expressive masterpieces.',
     siteName: 'Esra Elayashy Gallery',
     images: [
       {
@@ -34,22 +35,32 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Esra Elayashy | Egyptian Artist & Photographer',
-    description: 'Explore Esra Elayashy\'s gallery showcasing Egyptian art, photography, and cultural heritage.',
+    description: 'Immerse yourself in Esra Elayashy\'s stunning gallery, featuring a mesmerizing collection of art, photography, and paintings. Discover a world of creativity through captivating and expressive masterpieces.',
     images: ['/images/main.jpg'],
     creator: '@esraa_elayashy',
   },
   icons: {
     icon: [
-      { url: './esraa-favicon.svg', type: 'image/svg+xml' }
+      { url: '/favicon/favicon.ico', sizes: 'any' },
+      { url: '/favicon/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/esraa-favicon.svg', type: 'image/svg+xml' }
     ],
     apple: [
-      { url: './apple-icon.png', sizes: '180x180' }
+      { url: '/favicon/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
     ],
+    other: [
+      { 
+        rel: 'mask-icon',
+        url: '/favicon/safari-pinned-tab.svg',
+        color: '#8A2BE2'
+      }
+    ]
   },
-verification: {
-  google: 'vXqyz8bPbsQjIuDyK0GvYrln0HzcDYEltLR8ag0jKy4',
-}
-
+  manifest: '/favicon/site.webmanifest',
+  verification: {
+    google: 'vXqyz8bPbsQjIuDyK0GvYrln0HzcDYEltLR8ag0jKy4',
+  }
 }
 
 export default function RootLayout({
@@ -109,7 +120,7 @@ export default function RootLayout({
                 ],
                 "jobTitle": "Artist & Photographer",
                 "nationality": "Egyptian",
-                "description": "Egyptian artist and photographer capturing the beauty of Egyptian landscapes, ancient artifacts, and modern life."
+                "description": "Egyptian artist and photographer capturing the beauty of landscapes, and captivating paintings."
               })
             }}
           />
