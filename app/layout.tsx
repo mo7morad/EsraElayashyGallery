@@ -60,11 +60,26 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="./esraa-favicon.svg" type="image/svg+xml" />
-        <link rel="canonical" href="https://esraelayashy.me" />
         <meta name="author" content="Esra Elayashy" />
         <meta name="robots" content="index, follow" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        
+        {/* Preload critical fonts */}
+        <link 
+          rel="preload" 
+          href="/fonts/inter.woff2" 
+          as="font" 
+          type="font/woff2" 
+          crossOrigin="anonymous" 
+        />
+        
+        {/* Preload critical images */}
+        <link
+          rel="preload"
+          href="/images/main.jpg"
+          as="image"
+          type="image/jpeg"
+        />
       </head>
       <body className={inter.className}>
         <ThemeProvider

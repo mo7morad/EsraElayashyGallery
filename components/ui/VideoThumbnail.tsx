@@ -30,10 +30,11 @@ export function VideoThumbnail({
   const { ref: observerRef, inView } = useInView({
     triggerOnce: true,
     threshold: 0.1,
-    rootMargin: '200px',
+    rootMargin: '300px 0px', // Increased root margin for earlier loading
     skip: priority, // Skip observer if priority is true
   })
   
+  const loadedVideoCache = useRef(new Map())
   // Should load video based on priority or if it's in view
   const shouldLoadVideo = priority || inView
   
@@ -42,45 +43,43 @@ export function VideoThumbnail({
     // If we shouldn't load the video yet, return early
     if (!shouldLoadVideo) return
     
-    const video = videoRef.current
-    const canvas = canvasRef.current
+    const video = videoRef.current || document.createElement('video')
+    const canvas = canvasRef.current || document.createElement('canvas')
     
-    if (!video || !canvas) return
+    if (loadedVideoCache.current.has(src)) {
+      setThumbnail(loadedVideoCache.current.get(src))
+      setIsLoaded(true)
+      if (onLoad) onLoad()
+      return
+    }
     
     // Handle video metadata loaded
     const handleMetadataLoaded = () => {
       // Set video to a specific time to capture thumbnail
       // Try 1/4 of the way through for potentially better thumbnail
-      if (video.duration) {
-        video.currentTime = Math.min(video.duration / 4, 1);
-      } else {
-        video.currentTime = 0.5; // Fallback to 0.5 seconds
-      }
+      canvas.width = video.videoWidth
+      canvas.height = video.videoHeight
+      video.currentTime = video.duration * 0.25 // Set to 25% of duration
     }
     
     // Handle time update
     const handleTimeUpdate = () => {
-      if (thumbnail || !video.videoWidth) return
-      
-      // Set canvas dimensions to match video
-      canvas.width = video.videoWidth
-      canvas.height = video.videoHeight
-      
-      // Draw video frame to canvas
       const ctx = canvas.getContext('2d')
-      if (ctx) {
-        try {
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
-          
-          // Convert canvas to data URL
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.7) // Lower quality to improve performance
-          setThumbnail(dataUrl)
-          setIsLoaded(true)
-          if (onLoad) onLoad()
-        } catch (err) {
-          console.error('Error generating thumbnail:', err)
-          setError('Failed to generate thumbnail')
-        }
+      if (!ctx) return
+      
+      try {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+        
+        // Convert canvas to data URL
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.6) // Reduced quality
+        setThumbnail(dataUrl)
+        loadedVideoCache.current.set(src, dataUrl) // Cache thumbnail
+        setIsLoaded(true)
+        if (onLoad) onLoad()
+        video.pause() // Stop video after generating thumbnail
+      } catch (err) {
+        console.error('Error generating thumbnail:', err)
+        setError('Failed to generate thumbnail')
       }
     }
     
@@ -111,7 +110,7 @@ export function VideoThumbnail({
       video.src = ''
       video.load()
     }
-  }, [src, onLoad, thumbnail, shouldLoadVideo])
+  }, [src, onLoad, shouldLoadVideo])
   
   // Show fallback if there's an error
   if (error) {

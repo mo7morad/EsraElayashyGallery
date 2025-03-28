@@ -949,9 +949,9 @@ export function ModernDarkArtGalleryComponent() {
                             alt={filteredItems[selectedItem].alt}
                             fill
                             style={{ objectFit: "contain" }}
-                            sizes="95vw"
-                            quality={100}
-                            priority={selectedItem < 5} // Only prioritize the first few images
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
+                            quality={90}
+                            priority={selectedItem < 3} // Prioritize first 3 images
                             onLoadingComplete={() => setIsLoading(false)}
                             className={cn(
                               "select-none w-full h-full transition-opacity duration-300",
