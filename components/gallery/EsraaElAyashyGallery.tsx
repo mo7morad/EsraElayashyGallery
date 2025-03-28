@@ -424,7 +424,7 @@ const gallery: ImageType[] = [
     description: "A visit to a museum is a search for beauty , truth , and meaning in our lives Go to museums as often as u can ✨\n— Maira Kalman\n📍Egyptian museum 🇪🇬", 
     category: "clips",
     type: 'video',
-    thumbnail: "./thumbnails/museum.jpg" // Add thumbnail path
+    thumbnail: "./thumbnails/musuem.jpg" // Fix: Match exact filename with typo
   },
 ]
 
@@ -445,6 +445,8 @@ function GalleryItem({ item, index }: { item: ImageType; index: number }) {
     rootMargin: '200px' // Increased from 50px to load slightly earlier before scrolling
   })
 
+  const [thumbnailError, setThumbnailError] = useState(false);
+
   return (
     <motion.div 
       ref={ref}
@@ -463,7 +465,7 @@ function GalleryItem({ item, index }: { item: ImageType; index: number }) {
                   src={item.src} 
                   className="w-full h-full object-cover"
                   preload="none" // Don't preload video until necessary
-                  poster={item.thumbnail || ''} // Add poster attribute for thumbnail
+                  poster={thumbnailError ? "./images/video-placeholder.jpg" : item.thumbnail || ''} // Add poster attribute for thumbnail
                   muted
                   loop
                   playsInline
@@ -473,6 +475,7 @@ function GalleryItem({ item, index }: { item: ImageType; index: number }) {
                     e.currentTarget.pause();
                     e.currentTarget.currentTime = 0;
                   }}
+                  onError={() => setThumbnailError(true)}
                 />
                 <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-100 group-hover:opacity-0 transition-opacity">
                   <svg className="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -978,6 +981,10 @@ export function ModernDarkArtGalleryComponent() {
                             poster={filteredItems[selectedItem].thumbnail || ''} // Add poster attribute
                             className="w-full h-full object-contain"
                             onLoadedData={() => setIsLoading(false)}
+                            onError={() => {
+                              console.error(`Error loading video: ${filteredItems[selectedItem].src}`);
+                              setIsLoading(false); // Stop loading state even if there's an error
+                            }}
                           />
                         ) : (
                           <Image
