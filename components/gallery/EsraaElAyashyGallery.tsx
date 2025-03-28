@@ -436,7 +436,7 @@ function GalleryItem({ item, index }: { item: ImageType; index: number }) {
   const { ref, inView } = useInView({
     triggerOnce: true,
     threshold: 0.1,
-    rootMargin: '50px'
+    rootMargin: '200px' // Increased from 50px to load slightly earlier before scrolling
   })
 
   return (
@@ -456,9 +456,11 @@ function GalleryItem({ item, index }: { item: ImageType; index: number }) {
                 <video 
                   src={item.src} 
                   className="w-full h-full object-cover"
+                  preload="none" // Don't preload video until necessary
                   muted
                   loop
                   playsInline
+                  // Removed unsupported loading attribute for videos
                   onMouseOver={(e) => e.currentTarget.play()}
                   onMouseOut={(e) => {
                     e.currentTarget.pause();
@@ -483,6 +485,7 @@ function GalleryItem({ item, index }: { item: ImageType; index: number }) {
               )}
               loading={index < 4 ? "eager" : "lazy"}
               placeholder="blur"
+              sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" // Add proper responsive sizes
               blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx4eHRoaHSQtJSAyVC08MTY3LjIyOUFTRjo/Tj4yMklaTj5FUVFhYnJydnJPVGdwaWf/2wBDARUXFx4aHR4eHWhnOjE6YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWH/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
               style={{ transition: "opacity 0.3s ease-out" }}
             />
@@ -595,6 +598,30 @@ export function ModernDarkArtGalleryComponent() {
   const handleItemLoad = (src: string) => {
     setLoadedItems(prev => new Set(prev).add(src))
   }
+
+  // Add this new function to preload next and previous images
+  const preloadAdjacentImages = useCallback((currentIndex: number) => {
+    if (currentIndex === null) return;
+    
+    const preloadImage = (index: number) => {
+      if (index >= 0 && index < filteredItems.length && filteredItems[index].type === 'image') {
+        const img = document.createElement('img'); // Create a new image element
+        img.src = filteredItems[index].src; // Set the source to trigger preload
+      }
+    };
+    
+    // Preload next and previous images for better UX during navigation
+    preloadImage(currentIndex + 1);
+    preloadImage(currentIndex - 1);
+  }, [filteredItems]);
+  
+  // Modify the existing effect to use the preload function
+  useEffect(() => {
+    if (selectedItem !== null) {
+      setIsLoading(true);
+      preloadAdjacentImages(selectedItem);
+    }
+  }, [selectedItem, preloadAdjacentImages]);
 
   return (
     <div className="min-h-screen bg-gray-900 text-white overflow-hidden">
@@ -940,6 +967,7 @@ export function ModernDarkArtGalleryComponent() {
                             src={filteredItems[selectedItem].src}
                             controls
                             autoPlay
+                            preload="auto" // Auto preload for selected video
                             className="w-full h-full object-contain"
                             onLoadedData={() => setIsLoading(false)}
                           />
