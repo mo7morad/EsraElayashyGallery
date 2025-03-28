@@ -16,67 +16,103 @@ declare global {
   }
 }
 
-// Ribbon trail component with better error handling
+// Improved ribbon trail component with persistent rendering
 const RibbonTrail = memo(() => {
   const [pathPoints, setPathPoints] = useState<string>("");
+  const pointsRef = useRef<Array<{x: number, y: number}>>([]);
+  const animationFrameRef = useRef<number | null>(null);
+  const isGeneratingPath = useRef(false);
   
-  // Expose update method to parent with improved curve calculation
-  const updateTrail = useCallback((points: Array<{x: number, y: number}>) => {
-    if (!points || points.length < 2) return;
+  // Generate a path that persists even if not updated frequently
+  const generatePath = useCallback((points: Array<{x: number, y: number}>) => {
+    if (!points || points.length < 2) {
+      return;
+    }
+    
+    // Store points for persistent animation
+    pointsRef.current = points;
     
     try {
       // Create a smooth curve with better bezier calculations
       let path = `M ${points[0].x} ${points[0].y}`;
       
+      // Use simpler path generation to avoid complex bezier calculations
       for (let i = 0; i < points.length - 1; i++) {
         const current = points[i];
         const next = points[i + 1];
         
-        // Calculate control points for a smoother curve
-        // Use tension of 0.33 for a natural curve
-        const dx = next.x - current.x;
-        const dy = next.y - current.y;
-        const tension = 0.33;
-        
-        // Better control point calculation
-        if (i < points.length - 2) {
-          const afterNext = points[i + 2];
-          const cpx1 = current.x + dx * tension;
-          const cpy1 = current.y + dy * tension;
-          const cpx2 = next.x - (afterNext.x - current.x) * tension;
-          const cpy2 = next.y - (afterNext.y - current.y) * tension;
-          
-          // Use cubic bezier for smoother transitions
-          path += ` C ${cpx1} ${cpy1}, ${cpx2} ${cpy2}, ${next.x} ${next.y}`;
-        } else {
-          // Last segment uses quadratic for simplicity
-          const cpx = (current.x + next.x) / 2;
-          const cpy = (current.y + next.y) / 2;
-          path += ` Q ${cpx} ${cpy}, ${next.x} ${next.y}`;
-        }
+        // Simple quadratic bezier for better performance and fewer errors
+        const cpx = (current.x + next.x) / 2;
+        const cpy = (current.y + next.y) / 2;
+        path += ` Q ${cpx} ${cpy}, ${next.x} ${next.y}`;
       }
       
       setPathPoints(path);
     } catch (error) {
       console.error("Error creating ribbon path:", error);
-      // Provide fallback path if error occurs
+      
+      // Simple fallback path
       if (points.length >= 2) {
-        setPathPoints(`M ${points[0].x} ${points[0].y} L ${points[points.length-1].x} ${points[points.length-1].y}`);
+        const simplePath = points.map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `L ${p.x} ${p.y}`)).join(' ');
+        setPathPoints(simplePath);
       }
     }
   }, []);
   
-  // Expose the update method with cleanup
+  // Start a continuous animation loop to keep the trail moving even when not updated
+  const startAnimationLoop = useCallback(() => {
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+    
+    // This keeps the trail animated even when mouse stops moving
+    const animate = () => {
+      // Only manipulate points if we have some and aren't actively generating a path
+      if (pointsRef.current.length > 1 && !isGeneratingPath.current) {
+        // Slowly fade the trail by moving points closer together
+        const fadePoints = [...pointsRef.current];
+        
+        // Move points slightly to create fade effect
+        for (let i = 1; i < fadePoints.length; i++) {
+          fadePoints[i].x += (fadePoints[0].x - fadePoints[i].x) * 0.03;
+          fadePoints[i].y += (fadePoints[0].y - fadePoints[i].y) * 0.03;
+        }
+        
+        generatePath(fadePoints);
+      }
+      
+      animationFrameRef.current = requestAnimationFrame(animate);
+    };
+    
+    animationFrameRef.current = requestAnimationFrame(animate);
+  }, [generatePath]);
+  
+  // Expose the update method with continuous animation
+  const updateTrail = useCallback((points: Array<{x: number, y: number}>) => {
+    if (!points || points.length < 2) return;
+    
+    isGeneratingPath.current = true;
+    generatePath([...points]); // Use a copy to avoid mutation issues
+    isGeneratingPath.current = false;
+  }, [generatePath]);
+  
+  // Register the update method and start animation loop
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.__updateRibbonTrail = updateTrail;
+      startAnimationLoop();
     }
+    
     return () => {
       if (typeof window !== 'undefined' && window.__updateRibbonTrail) {
         window.__updateRibbonTrail = undefined;
       }
+      
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
     };
-  }, [updateTrail]);
+  }, [updateTrail, startAnimationLoop]);
   
   // Don't render if no path
   if (!pathPoints) return null;
@@ -305,6 +341,42 @@ export const ButterflyFeministCursor = () => {
   const rafIdRef = useRef<number | null>(null);
   const updateTrailTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastUpdateTimeRef = useRef<number>(0);
+  const trailFailsafeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastMovementTimeRef = useRef<number>(Date.now());
+  
+  // Reset the trail if no movement detected for a while
+  const setupTrailFailsafe = useCallback(() => {
+    // Clear any existing timeout
+    if (trailFailsafeTimerRef.current) {
+      clearTimeout(trailFailsafeTimerRef.current);
+    }
+    
+    // Set up failsafe to reset the trail if no movement detected
+    trailFailsafeTimerRef.current = setTimeout(() => {
+      const timeSinceLastMovement = Date.now() - lastMovementTimeRef.current;
+      
+      // If no movement for 2 seconds, reset trail to ensure it doesn't get stuck
+      if (timeSinceLastMovement > 2000) {
+        // Reset the trail points
+        trailPointsRef.current = [];
+        
+        if (window.__updateRibbonTrail) {
+          // Force an update with cursor position to restart the trail
+          if (cursorState.position.x > 0 && cursorState.position.y > 0) {
+            const pos = cursorState.position;
+            const simpleTrail = [
+              { x: pos.x, y: pos.y },
+              { x: pos.x + 1, y: pos.y + 1 }
+            ];
+            window.__updateRibbonTrail(simpleTrail);
+          }
+        }
+      }
+      
+      // Continue checking
+      setupTrailFailsafe();
+    }, 2000);
+  }, [cursorState.position]);
 
   // Detect pointer hover elements
   const isHoverableElement = useCallback((target: HTMLElement): boolean => {
@@ -330,28 +402,38 @@ export const ButterflyFeministCursor = () => {
       newPosition.y - lastPositionRef.current.y
     );
     
-    // Only add trail points when there's significant movement and throttle updates
-    const now = performance.now();
-    const timeSinceLastUpdate = now - lastUpdateTimeRef.current;
+    // Update last movement time for failsafe
+    lastMovementTimeRef.current = Date.now();
     
-    if (moveDistance > 5) {
+    // Add trail points when there's significant movement
+    if (moveDistance > 2) {  // Reduced threshold for more frequent points
+      // Update position and add to trail
+      lastPositionRef.current = newPosition;
+      
+      // Keep a reasonable number of points for performance and visual quality
+      if (trailPointsRef.current.length > 15) {
+        trailPointsRef.current = trailPointsRef.current.slice(0, 15);
+      }
+      
       // Add new position to the beginning of the array
       trailPointsRef.current = [
         newPosition,
-        ...trailPointsRef.current.slice(0, 15) // Limit to 16 points for performance
+        ...trailPointsRef.current
       ];
       
-      lastPositionRef.current = newPosition;
-      
-      // Throttle ribbon updates to avoid excessive rerendering
-      if (timeSinceLastUpdate > 16) { // About 60fps
+      // Update trail immediately for responsive feeling
+      if (window.__updateRibbonTrail && trailPointsRef.current.length > 1) {
+        // Clear any pending timeout to avoid race conditions
         if (updateTrailTimeoutRef.current) {
           clearTimeout(updateTrailTimeoutRef.current);
         }
         
+        // Use timeout to batch updates for performance
         updateTrailTimeoutRef.current = setTimeout(() => {
-          if (window.__updateRibbonTrail && trailPointsRef.current.length > 1) {
-            window.__updateRibbonTrail([...trailPointsRef.current]);
+          if (window.__updateRibbonTrail) {
+            // Clone the points to avoid mutation issues
+            const pointsToSend = [...trailPointsRef.current];
+            window.__updateRibbonTrail(pointsToSend);
             lastUpdateTimeRef.current = performance.now();
           }
           updateTrailTimeoutRef.current = null;
@@ -388,6 +470,9 @@ export const ButterflyFeministCursor = () => {
     // Short delay to prevent initial position flash
     const timer = setTimeout(() => setIsVisible(true), 100);
 
+    // Set up failsafe timer
+    setupTrailFailsafe();
+
     // Event handlers
     const handleElementHover = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -422,13 +507,16 @@ export const ButterflyFeministCursor = () => {
       if (updateTrailTimeoutRef.current) {
         clearTimeout(updateTrailTimeoutRef.current);
       }
+      if (trailFailsafeTimerRef.current) {
+        clearTimeout(trailFailsafeTimerRef.current);
+      }
       clearTimeout(timer);
       document.removeEventListener("mousemove", updateCursorPosition);
       document.removeEventListener("mouseover", handleElementHover);
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
     };
-  }, [updateCursorPosition, isHoverableElement]);
+  }, [updateCursorPosition, isHoverableElement, setupTrailFailsafe]);
 
   // Don't render on mobile or before positioning or if running on server
   if (typeof window === 'undefined' || isMobile || !isVisible) return null;
