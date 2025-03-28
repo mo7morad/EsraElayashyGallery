@@ -344,6 +344,38 @@ const gallery: ImageType[] = [
     category: "paintings",
     type: 'image'
   },
+  {
+    src: "./images/37@March_26_2025.jpg",
+    alt: "Placeholder",
+    date: "March 26, 2025",
+    description: "",
+    category: "paintings",
+    type: 'image'
+  },
+  {
+    src: "./images/38@March_26_2025.jpg",
+    alt: "Placeholder",
+    date: "March 26, 2025",
+    description: "",
+    category: "paintings",
+    type: 'image'
+  },
+  {
+    src: "./images/39@March_26_2025.jpg",
+    alt: "Placeholder",
+    date: "March 26, 2025",
+    description: "",
+    category: "paintings",
+    type: 'image'
+  },
+  {
+    src: "./images/40@March_26_2025.jpg",
+    alt: "Placeholder",
+    date: "March 26, 2025",
+    description: "",
+    category: "paintings",
+    type: 'image'
+  },
 
   
 
@@ -365,7 +397,7 @@ const gallery: ImageType[] = [
     type: 'video'
   },
   {
-    src: "./clips/brheart.mp4",
+    src: "./clips/her.mp4",
     alt: "One of my favorite sketches ✨💜",
     date: "May 14, 2021",
     description: "One of my favorite sketches ✨💜",
