@@ -9,45 +9,112 @@ interface CursorState {
   isClicking: boolean;
 }
 
-// Enhanced trail particle with size and color props
-const TrailParticle = memo(({ 
-  x, 
-  y, 
-  opacity, 
-  size = 1, 
-  color = "",
-  index = 0
-}: { 
-  x: number; 
-  y: number; 
-  opacity: number;
-  size?: number;
-  color?: string;
-  index?: number;
-}) => (
-  <motion.div
-    className="fixed pointer-events-none z-[998]"
-    style={{
-      left: x,
-      top: y,
-      opacity,
-      x: "-50%",
-      y: "-50%",
-      willChange: "transform, opacity"
-    }}
-  >
-    <div 
-      className="butterfly-trail" 
-      style={{ 
-        transform: `scale(${size})`,
-        animationDelay: `${index * 0.1}s`,
-        background: color || undefined
-      }} 
-    />
-  </motion.div>
-));
+// Define window interface extension for TypeScript
+declare global {
+  interface Window {
+    __updateRibbonTrail?: (points: Array<{x: number, y: number}>) => void;
+  }
+}
 
-TrailParticle.displayName = 'TrailParticle';
+// Ribbon trail component with better error handling
+const RibbonTrail = memo(() => {
+  const [pathPoints, setPathPoints] = useState<string>("");
+  
+  // Expose update method to parent with improved curve calculation
+  const updateTrail = useCallback((points: Array<{x: number, y: number}>) => {
+    if (!points || points.length < 2) return;
+    
+    try {
+      // Create a smooth curve with better bezier calculations
+      let path = `M ${points[0].x} ${points[0].y}`;
+      
+      for (let i = 0; i < points.length - 1; i++) {
+        const current = points[i];
+        const next = points[i + 1];
+        
+        // Calculate control points for a smoother curve
+        // Use tension of 0.33 for a natural curve
+        const dx = next.x - current.x;
+        const dy = next.y - current.y;
+        const tension = 0.33;
+        
+        // Better control point calculation
+        if (i < points.length - 2) {
+          const afterNext = points[i + 2];
+          const cpx1 = current.x + dx * tension;
+          const cpy1 = current.y + dy * tension;
+          const cpx2 = next.x - (afterNext.x - current.x) * tension;
+          const cpy2 = next.y - (afterNext.y - current.y) * tension;
+          
+          // Use cubic bezier for smoother transitions
+          path += ` C ${cpx1} ${cpy1}, ${cpx2} ${cpy2}, ${next.x} ${next.y}`;
+        } else {
+          // Last segment uses quadratic for simplicity
+          const cpx = (current.x + next.x) / 2;
+          const cpy = (current.y + next.y) / 2;
+          path += ` Q ${cpx} ${cpy}, ${next.x} ${next.y}`;
+        }
+      }
+      
+      setPathPoints(path);
+    } catch (error) {
+      console.error("Error creating ribbon path:", error);
+      // Provide fallback path if error occurs
+      if (points.length >= 2) {
+        setPathPoints(`M ${points[0].x} ${points[0].y} L ${points[points.length-1].x} ${points[points.length-1].y}`);
+      }
+    }
+  }, []);
+  
+  // Expose the update method with cleanup
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.__updateRibbonTrail = updateTrail;
+    }
+    return () => {
+      if (typeof window !== 'undefined' && window.__updateRibbonTrail) {
+        window.__updateRibbonTrail = undefined;
+      }
+    };
+  }, [updateTrail]);
+  
+  // Don't render if no path
+  if (!pathPoints) return null;
+  
+  return (
+    <svg
+      className="ribbon-trail-container"
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        zIndex: 998,
+        overflow: 'visible'
+      }}
+    >
+      <defs>
+        <linearGradient id="ribbonGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="rgba(255, 120, 169, 0.8)" />
+          <stop offset="50%" stopColor="rgba(216, 180, 254, 0.6)" />
+          <stop offset="100%" stopColor="rgba(173, 216, 230, 0.3)" />
+        </linearGradient>
+      </defs>
+      <path
+        d={pathPoints}
+        className="ribbon-trail"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{ pointerEvents: 'none' }}
+      />
+    </svg>
+  );
+});
+
+RibbonTrail.displayName = 'RibbonTrail';
 
 // Enhanced butterfly SVG component with gallery-inspired colors
 const ButterflySvg = memo(({ 
@@ -234,16 +301,10 @@ export const ButterflyFeministCursor = () => {
   
   // Refs for performance optimization
   const lastPositionRef = useRef({ x: -100, y: -100 });
-  const trailParticlesRef = useRef<Array<{
-    x: number, 
-    y: number, 
-    opacity: number,
-    size: number,
-    color: string,
-    angle: number,
-    speed: number
-  }>>([]);
+  const trailPointsRef = useRef<Array<{x: number, y: number}>>([]);
   const rafIdRef = useRef<number | null>(null);
+  const updateTrailTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastUpdateTimeRef = useRef<number>(0);
 
   // Detect pointer hover elements
   const isHoverableElement = useCallback((target: HTMLElement): boolean => {
@@ -257,7 +318,7 @@ export const ButterflyFeministCursor = () => {
       window.getComputedStyle(target).cursor === 'pointer';
   }, []);
 
-  // Update cursor position with optimization
+  // Update cursor position with optimized ribbon trail
   const updateCursorPosition = useCallback((e: MouseEvent) => {
     if (rafIdRef.current !== null) {
       cancelAnimationFrame(rafIdRef.current);
@@ -269,78 +330,48 @@ export const ButterflyFeministCursor = () => {
       newPosition.y - lastPositionRef.current.y
     );
     
-    // Generate trail particles with enhanced properties
-    if (moveDistance > 3) {  // Lower threshold for more frequent particles
-      const dx = newPosition.x - lastPositionRef.current.x;
-      const dy = newPosition.y - lastPositionRef.current.y;
-      const angle = Math.atan2(dy, dx);
-      const speed = Math.min(10, moveDistance / 5);
-      
-      // Get current cursor state to determine trail colors
-      const { isHovering, isClicking } = cursorState;
-      
-      // Select colors based on cursor state
-      let trailColor;
-      if (isClicking) {
-        trailColor = `rgba(255, 120, 169, ${0.5 + Math.random() * 0.3})`;
-      } else if (isHovering) {
-        trailColor = `rgba(216, 180, 254, ${0.4 + Math.random() * 0.3})`;
-      } else {
-        // Randomize between two color themes for visual interest
-        const useAltColor = Math.random() > 0.6;
-        trailColor = useAltColor
-          ? `rgba(173, 216, 230, ${0.3 + Math.random() * 0.4})`
-          : `rgba(216, 180, 254, ${0.3 + Math.random() * 0.3})`;
-      }
-      
-      const newTrail = {
-        x: lastPositionRef.current.x,
-        y: lastPositionRef.current.y,
-        opacity: 0.7 + Math.random() * 0.2,
-        size: 0.8 + Math.random() * 0.4,
-        color: trailColor,
-        angle: angle,
-        speed: speed
-      };
-      
-      trailParticlesRef.current = [
-        newTrail,
-        ...trailParticlesRef.current.slice(0, 8) // Increased to 9 trail particles
+    // Only add trail points when there's significant movement and throttle updates
+    const now = performance.now();
+    const timeSinceLastUpdate = now - lastUpdateTimeRef.current;
+    
+    if (moveDistance > 5) {
+      // Add new position to the beginning of the array
+      trailPointsRef.current = [
+        newPosition,
+        ...trailPointsRef.current.slice(0, 15) // Limit to 16 points for performance
       ];
       
       lastPositionRef.current = newPosition;
+      
+      // Throttle ribbon updates to avoid excessive rerendering
+      if (timeSinceLastUpdate > 16) { // About 60fps
+        if (updateTrailTimeoutRef.current) {
+          clearTimeout(updateTrailTimeoutRef.current);
+        }
+        
+        updateTrailTimeoutRef.current = setTimeout(() => {
+          if (window.__updateRibbonTrail && trailPointsRef.current.length > 1) {
+            window.__updateRibbonTrail([...trailPointsRef.current]);
+            lastUpdateTimeRef.current = performance.now();
+          }
+          updateTrailTimeoutRef.current = null;
+        }, 0);
+      }
     }
     
-    // Throttle state updates with requestAnimationFrame
+    // Update cursor position state
     rafIdRef.current = requestAnimationFrame(() => {
       setCursorState(prev => ({
         ...prev,
         position: newPosition
       }));
-      
-      // Enhanced trail particles animation
-      trailParticlesRef.current = trailParticlesRef.current
-        .map(p => {
-          // Add slight movement based on angle and speed
-          const moveX = Math.cos(p.angle) * p.speed * 0.05;
-          const moveY = Math.sin(p.angle) * p.speed * 0.05;
-          
-          return {
-            ...p,
-            x: p.x - moveX,
-            y: p.y - moveY,
-            opacity: p.opacity * 0.92, // Slower fade for longer trail
-            size: p.size * 0.98 // Gradually shrink
-          };
-        })
-        .filter(p => p.opacity > 0.05);
     });
     
     // Occasional sparkles for added visual interest
-    if (Math.random() < 0.015) {  // Increased frequency slightly
+    if (Math.random() < 0.01) {
       setSparkleCount(prev => prev + 1);
     }
-  }, [cursorState]);
+  }, []);
 
   // Initialize and cleanup
   useEffect(() => {
@@ -388,6 +419,9 @@ export const ButterflyFeministCursor = () => {
       if (rafIdRef.current !== null) {
         cancelAnimationFrame(rafIdRef.current);
       }
+      if (updateTrailTimeoutRef.current) {
+        clearTimeout(updateTrailTimeoutRef.current);
+      }
       clearTimeout(timer);
       document.removeEventListener("mousemove", updateCursorPosition);
       document.removeEventListener("mouseover", handleElementHover);
@@ -403,18 +437,8 @@ export const ButterflyFeministCursor = () => {
 
   return (
     <>
-      {/* Enhanced trail particles */}
-      {trailParticlesRef.current.map((particle, i) => (
-        <TrailParticle 
-          key={`trail-${i}-${particle.x.toFixed(1)}-${particle.y.toFixed(1)}`}
-          x={particle.x}
-          y={particle.y}
-          opacity={particle.opacity}
-          size={particle.size}
-          color={particle.color}
-          index={i}
-        />
-      ))}
+      {/* New ribbon trail */}
+      <RibbonTrail />
     
       {/* Main cursor */}
       <motion.div 

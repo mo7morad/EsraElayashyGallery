@@ -170,6 +170,24 @@ body {
   100% { opacity: 0; }
 }
 
+/* New ribbon trail animation with fixes */
+@keyframes ribbonFade {
+  0% { stroke-opacity: 0.7; stroke-dashoffset: 0; }
+  100% { stroke-opacity: 0; stroke-dashoffset: 500; }
+}
+
+@keyframes ribbonWidth {
+  0% { stroke-width: 8px; }
+  50% { stroke-width: 6px; }
+  100% { stroke-width: 2px; }
+}
+
+@keyframes ribbonGlow {
+  0% { filter: drop-shadow(0 0 2px rgba(216, 180, 254, 0.3)); }
+  50% { filter: drop-shadow(0 0 5px rgba(216, 180, 254, 0.5)); }
+  100% { filter: drop-shadow(0 0 2px rgba(216, 180, 254, 0.3)); }
+}
+
 /* Animation utility classes */
 .animate-gradient-x {
   background-size: 200% 200%;
@@ -471,55 +489,22 @@ body {
 }
 
 /* Enhanced butterfly trail styling */
-.butterfly-trail {
-  width: 8px;
-  height: 8px;
-  background: rgba(216, 180, 254, 0.4);
-  border-radius: 50%;
-  position: relative;
-  filter: blur(3px);
-  animation: trail-fade-pulse 1.6s infinite alternate;
-  box-shadow: 0 0 5px rgba(216, 180, 254, 0.5),
-              inset 0 0 3px rgba(255, 255, 255, 0.8);
-  will-change: transform, opacity;
+.ribbon-trail-container {
+  will-change: transform;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px rgba(216, 180, 254, 0.4));
+  animation: ribbonGlow 4s ease-in-out infinite;
 }
 
-.butterfly-trail::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 3px;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 50%;
+.ribbon-trail {
+  stroke: url(#ribbonGradient);
+  stroke-width: 6px;
+  stroke-dasharray: 500;
+  animation: ribbonFade 2s ease-out forwards, ribbonWidth 2s ease-out forwards;
+  opacity: 0.7;
+  mix-blend-mode: screen;
+  will-change: stroke-dashoffset, stroke-opacity, stroke-width;
   filter: blur(1px);
-}
-
-.butterfly-trail::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, rgba(255,255,255,0.8) 0%, transparent 60%);
-  opacity: 0;
-  animation: trail-sparkle 2s infinite;
-}
-
-.butterfly-trail::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 4px;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.5);
-  border-radius: 50%;
 }
 
 /* Sparkle effects */
