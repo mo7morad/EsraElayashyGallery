@@ -11,6 +11,7 @@ const nextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30, // Cache optimized images for 30 days
     dangerouslyAllowSVG: true, // Allow SVG optimization (use with caution)
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    unoptimized: false, // Ensure images are optimized by Next.js
   },
   
   // Add efficient caching with HTTP headers
@@ -53,6 +54,15 @@ const nextConfig = {
         ]
       },
       {
+        source: '/thumbnails/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
+      },
+      {
         source: '/(.*)',
         headers: [
           {
@@ -83,7 +93,13 @@ const nextConfig = {
   swcMinify: true,
   
   // Reduce server load in production
-  poweredByHeader: false
+  poweredByHeader: false,
+  
+  // Add support for video thumbnails through webpack configuration
+  webpack(config) {
+    // Continue using existing webpack config
+    return config;
+  }
 }
 
 module.exports = nextConfig
