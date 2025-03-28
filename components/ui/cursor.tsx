@@ -9,8 +9,22 @@ interface CursorState {
   isClicking: boolean;
 }
 
-// Trail particle memo component for better performance
-const TrailParticle = memo(({ x, y, opacity }: { x: number; y: number; opacity: number }) => (
+// Enhanced trail particle with size and color props
+const TrailParticle = memo(({ 
+  x, 
+  y, 
+  opacity, 
+  size = 1, 
+  color = "",
+  index = 0
+}: { 
+  x: number; 
+  y: number; 
+  opacity: number;
+  size?: number;
+  color?: string;
+  index?: number;
+}) => (
   <motion.div
     className="fixed pointer-events-none z-[998]"
     style={{
@@ -22,7 +36,14 @@ const TrailParticle = memo(({ x, y, opacity }: { x: number; y: number; opacity: 
       willChange: "transform, opacity"
     }}
   >
-    <div className="butterfly-trail" />
+    <div 
+      className="butterfly-trail" 
+      style={{ 
+        transform: `scale(${size})`,
+        animationDelay: `${index * 0.1}s`,
+        background: color || undefined
+      }} 
+    />
   </motion.div>
 ));
 
@@ -213,7 +234,15 @@ export const ButterflyFeministCursor = () => {
   
   // Refs for performance optimization
   const lastPositionRef = useRef({ x: -100, y: -100 });
-  const trailParticlesRef = useRef<Array<{x: number, y: number, opacity: number}>>([]);
+  const trailParticlesRef = useRef<Array<{
+    x: number, 
+    y: number, 
+    opacity: number,
+    size: number,
+    color: string,
+    angle: number,
+    speed: number
+  }>>([]);
   const rafIdRef = useRef<number | null>(null);
 
   // Detect pointer hover elements
@@ -240,17 +269,43 @@ export const ButterflyFeministCursor = () => {
       newPosition.y - lastPositionRef.current.y
     );
     
-    // Only add trail particles when significant movement
-    if (moveDistance > 5) {
+    // Generate trail particles with enhanced properties
+    if (moveDistance > 3) {  // Lower threshold for more frequent particles
+      const dx = newPosition.x - lastPositionRef.current.x;
+      const dy = newPosition.y - lastPositionRef.current.y;
+      const angle = Math.atan2(dy, dx);
+      const speed = Math.min(10, moveDistance / 5);
+      
+      // Get current cursor state to determine trail colors
+      const { isHovering, isClicking } = cursorState;
+      
+      // Select colors based on cursor state
+      let trailColor;
+      if (isClicking) {
+        trailColor = `rgba(255, 120, 169, ${0.5 + Math.random() * 0.3})`;
+      } else if (isHovering) {
+        trailColor = `rgba(216, 180, 254, ${0.4 + Math.random() * 0.3})`;
+      } else {
+        // Randomize between two color themes for visual interest
+        const useAltColor = Math.random() > 0.6;
+        trailColor = useAltColor
+          ? `rgba(173, 216, 230, ${0.3 + Math.random() * 0.4})`
+          : `rgba(216, 180, 254, ${0.3 + Math.random() * 0.3})`;
+      }
+      
       const newTrail = {
         x: lastPositionRef.current.x,
         y: lastPositionRef.current.y,
-        opacity: 0.7,
+        opacity: 0.7 + Math.random() * 0.2,
+        size: 0.8 + Math.random() * 0.4,
+        color: trailColor,
+        angle: angle,
+        speed: speed
       };
       
       trailParticlesRef.current = [
         newTrail,
-        ...trailParticlesRef.current.slice(0, 5) // Keep only 6 trail particles
+        ...trailParticlesRef.current.slice(0, 8) // Increased to 9 trail particles
       ];
       
       lastPositionRef.current = newPosition;
@@ -263,20 +318,29 @@ export const ButterflyFeministCursor = () => {
         position: newPosition
       }));
       
-      // Fade out trail particles
+      // Enhanced trail particles animation
       trailParticlesRef.current = trailParticlesRef.current
-        .map(p => ({
-          ...p,
-          opacity: p.opacity * 0.85
-        }))
+        .map(p => {
+          // Add slight movement based on angle and speed
+          const moveX = Math.cos(p.angle) * p.speed * 0.05;
+          const moveY = Math.sin(p.angle) * p.speed * 0.05;
+          
+          return {
+            ...p,
+            x: p.x - moveX,
+            y: p.y - moveY,
+            opacity: p.opacity * 0.92, // Slower fade for longer trail
+            size: p.size * 0.98 // Gradually shrink
+          };
+        })
         .filter(p => p.opacity > 0.05);
     });
     
-    // Occasional sparkles for performance
-    if (Math.random() < 0.008) {
+    // Occasional sparkles for added visual interest
+    if (Math.random() < 0.015) {  // Increased frequency slightly
       setSparkleCount(prev => prev + 1);
     }
-  }, []);
+  }, [cursorState]);
 
   // Initialize and cleanup
   useEffect(() => {
@@ -339,13 +403,16 @@ export const ButterflyFeministCursor = () => {
 
   return (
     <>
-      {/* Trail particles */}
+      {/* Enhanced trail particles */}
       {trailParticlesRef.current.map((particle, i) => (
         <TrailParticle 
           key={`trail-${i}-${particle.x.toFixed(1)}-${particle.y.toFixed(1)}`}
           x={particle.x}
           y={particle.y}
           opacity={particle.opacity}
+          size={particle.size}
+          color={particle.color}
+          index={i}
         />
       ))}
     
