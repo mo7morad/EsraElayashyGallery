@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback, memo, useMemo } from "react";
+import { useEffect, useState, useRef, memo, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
 
 interface CursorState {
@@ -31,12 +31,10 @@ TrailParticle.displayName = 'TrailParticle';
 // Enhanced butterfly SVG component with gallery-inspired colors
 const ButterflySvg = memo(({ 
   isHovering, 
-  isClicking, 
-  instanceId 
+  isClicking 
 }: { 
   isHovering: boolean; 
   isClicking: boolean;
-  instanceId: string;
 }) => {
   const flapSpeed = isHovering ? "0.5s" : isClicking ? "0.3s" : "1s";
   
@@ -45,7 +43,8 @@ const ButterflySvg = memo(({
     ? ["#FFABE1", "#FA26A0", "#F7ACCF"]  // Hovering colors - artistic pinks
     : ["#C084FC", "#A855F7", "#E9D5FF"]; // Default colors - elegant purples
   
-  // Make gradient IDs unique per component instance
+  // Make gradient IDs unique
+  const instanceId = useMemo(() => Math.random().toString(36).substring(2, 9), []);
   const leftWingGradientId = `bflyLeftWingGradient-${instanceId}`;
   const rightWingGradientId = `bflyRightWingGradient-${instanceId}`;
   const bodyGradientId = `bflyBodyGradient-${instanceId}`;
@@ -99,7 +98,7 @@ const ButterflySvg = memo(({
         style={{ originX: 0.05, originY: 0.5 }}
       />
       
-      {/* Butterfly body with gallery-inspired gradient */}
+      {/* Butterfly body */}
       <motion.path
         d="M48,30 C49,30 51,30 52,30 C53,40 53,50 53,60 C51,65 49,65 47,60 C47,50 47,40 48,30 Z"
         fill={`url(#${bodyGradientId})`}
@@ -123,7 +122,7 @@ const ButterflySvg = memo(({
       <circle cx="43" cy="15" r="1.5" fill="#FFD4E9" />
       <circle cx="57" cy="15" r="1.5" fill="#FFD4E9" />
       
-      {/* Wing patterns - gallery-inspired dots and details */}
+      {/* Wing patterns */}
       <circle cx="25" cy="30" r="2" fill="#ffffff" fillOpacity="0.8" />
       <circle cx="15" cy="40" r="1.5" fill="#ffffff" fillOpacity="0.9" />
       <circle cx="35" cy="25" r="1" fill="#ffffff" fillOpacity="0.7" />
@@ -148,7 +147,7 @@ const ButterflySvg = memo(({
         fill="none"
       />
       
-      {/* Gradient definitions - unique IDs to prevent conflicts */}
+      {/* Gradient definitions */}
       <defs>
         <radialGradient id={leftWingGradientId} cx="0.5" cy="0.5" r="0.5" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor={colors[0]} />
@@ -171,7 +170,7 @@ const ButterflySvg = memo(({
 
 ButterflySvg.displayName = 'ButterflySvg';
 
-// Sparkle animation component with enhanced gallery-inspired sparkles
+// Sparkle animation component
 const SparkleEffect = ({ sparkleKey }: { sparkleKey: number }) => {
   return (
     <div className="butterfly-sparkle-burst" key={`sparkle-${sparkleKey}`}>
@@ -201,9 +200,6 @@ const SparkleEffect = ({ sparkleKey }: { sparkleKey: number }) => {
 
 // Main butterfly cursor component
 export const ButterflyFeministCursor = () => {
-  // Generate a unique ID for this component instance
-  const instanceId = useMemo(() => Math.random().toString(36).substring(2, 9), []);
-  
   // Combine related state into a single object for better performance
   const [cursorState, setCursorState] = useState<CursorState>({
     position: { x: -100, y: -100 },
@@ -277,72 +273,63 @@ export const ButterflyFeministCursor = () => {
     });
     
     // Occasional sparkles for performance
-    if (Math.random() < 0.008) {  // Slightly increased chance for more magical effect
+    if (Math.random() < 0.008) {
       setSparkleCount(prev => prev + 1);
     }
   }, []);
 
   // Initialize and cleanup
   useEffect(() => {
-    try {
-      // Check if we're in a browser environment
-      if (typeof window === 'undefined') return;
+    // Check if we're in a browser environment
+    if (typeof window === 'undefined') return;
+    
+    // Check if device is mobile
+    const isMobileDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches || 
+                          'ontouchstart' in window;
+    setIsMobile(isMobileDevice);
+    
+    if (isMobileDevice) return;
+
+    // Short delay to prevent initial position flash
+    const timer = setTimeout(() => setIsVisible(true), 100);
+
+    // Event handlers
+    const handleElementHover = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target) return;
       
-      // Check if device is mobile
-      const isMobileDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches || 
-                            'ontouchstart' in window;
-      setIsMobile(isMobileDevice);
-      
-      if (isMobileDevice) return;
+      setCursorState(prev => ({
+        ...prev,
+        isHovering: isHoverableElement(target)
+      }));
+    };
 
-      // Short delay to prevent initial position flash
-      const timer = setTimeout(() => setIsVisible(true), 100);
+    const handleMouseDown = () => {
+      setCursorState(prev => ({ ...prev, isClicking: true }));
+      setSparkleCount(prev => prev + 1);
+    };
+    
+    const handleMouseUp = () => {
+      setCursorState(prev => ({ ...prev, isClicking: false }));
+    };
 
-      // Event handlers
-      const handleElementHover = (e: MouseEvent) => {
-        try {
-          const target = e.target as HTMLElement;
-          if (!target) return;
-          
-          setCursorState(prev => ({
-            ...prev,
-            isHovering: isHoverableElement(target)
-          }));
-        } catch (err) {
-          console.error('Error in hover handler:', err);
-        }
-      };
+    // Add event listeners
+    document.addEventListener("mousemove", updateCursorPosition, { passive: true });
+    document.addEventListener("mouseover", handleElementHover);
+    document.addEventListener("mousedown", handleMouseDown);
+    document.addEventListener("mouseup", handleMouseUp);
 
-      const handleMouseDown = () => {
-        setCursorState(prev => ({ ...prev, isClicking: true }));
-        setSparkleCount(prev => prev + 1);
-      };
-      
-      const handleMouseUp = () => {
-        setCursorState(prev => ({ ...prev, isClicking: false }));
-      };
-
-      // Add event listeners
-      document.addEventListener("mousemove", updateCursorPosition, { passive: true });
-      document.addEventListener("mouseover", handleElementHover);
-      document.addEventListener("mousedown", handleMouseDown);
-      document.addEventListener("mouseup", handleMouseUp);
-
-      // Cleanup function
-      return () => {
-        if (rafIdRef.current !== null) {
-          cancelAnimationFrame(rafIdRef.current);
-        }
-        clearTimeout(timer);
-        document.removeEventListener("mousemove", updateCursorPosition);
-        document.removeEventListener("mouseover", handleElementHover);
-        document.removeEventListener("mousedown", handleMouseDown);
-        document.removeEventListener("mouseup", handleMouseUp);
-      };
-    } catch (err) {
-      console.error('Error in cursor effect setup:', err);
-      return () => {};
-    }
+    // Cleanup function
+    return () => {
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+      }
+      clearTimeout(timer);
+      document.removeEventListener("mousemove", updateCursorPosition);
+      document.removeEventListener("mouseover", handleElementHover);
+      document.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("mouseup", handleMouseUp);
+    };
   }, [updateCursorPosition, isHoverableElement]);
 
   // Don't render on mobile or before positioning or if running on server
@@ -352,7 +339,7 @@ export const ButterflyFeministCursor = () => {
 
   return (
     <>
-      {/* Trail particles - memoized for performance */}
+      {/* Trail particles */}
       {trailParticlesRef.current.map((particle, i) => (
         <TrailParticle 
           key={`trail-${i}-${particle.x.toFixed(1)}-${particle.y.toFixed(1)}`}
@@ -384,8 +371,7 @@ export const ButterflyFeministCursor = () => {
         <div className="butterfly-svg-container">
           <ButterflySvg 
             isHovering={isHovering} 
-            isClicking={isClicking} 
-            instanceId={instanceId}
+            isClicking={isClicking}
           />
           
           {/* Sparkles on click */}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useCallback, useEffect } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import Image from 'next/image'
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, X, User, Mail, ImageIcon, Film } from 'lucid
 import { Button } from '@/components/ui/button'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
-import { inter, playfair, ibmPlexArabic } from '@/lib/fonts'
+import { inter, playfair } from '@/lib/fonts'
 import { ScrollToTop } from '@/components/ui/ScrollToTop'
 import { ElAyashyLoader } from '@/components/ui/ElAyashyLoader'
 import { useInView } from 'react-intersection-observer'
@@ -501,23 +501,6 @@ const slideVariants = {
   })
 };
 
-
-
-// Create a consolidated floating animation function to reduce code duplication
-const createFloatingAnimation = (rotationDirection: number, delayTime = 0) => ({
-  animation: {
-    y: [0, -5, 0],
-    rotate: [0, rotationDirection, 0],
-    scale: [1, 1.1, 1]
-  },
-  transition: {
-    repeat: Infinity,
-    duration: 3,
-    ease: "easeInOut",
-    delay: delayTime
-  }
-});
-
 // Reusable NavigationButton component - optimized version
 const NavigationButton = ({ onClick, icon }: { onClick: () => void; icon: JSX.Element }) => (
   <Button
@@ -559,20 +542,24 @@ export function ModernDarkArtGalleryComponent() {
   // Add keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedItem === null) return
-      
-      if (e.key === 'ArrowLeft') {
-        handlePrevious()
-      } else if (e.key === 'ArrowRight') {
-        handleNext()
-      } else if (e.key === 'Escape') {
-        setSelectedItem(null)
-      }
-    }
+      if (selectedItem === null) return;
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selectedItem, handlePrevious, handleNext, filteredItems]) // Add filteredItems
+      switch (e.key) {
+        case 'ArrowLeft':
+          handlePrevious();
+          break;
+        case 'ArrowRight':
+          handleNext();
+          break;
+        case 'Escape':
+          setSelectedItem(null);
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedItem, handlePrevious, handleNext]);
 
   // Add loading state reset when changing items
   useEffect(() => {
@@ -584,10 +571,6 @@ export function ModernDarkArtGalleryComponent() {
   const handleItemLoad = (src: string) => {
     setLoadedItems(prev => new Set(prev).add(src))
   }
-
-  // Replace separate animation objects with consolidated ones
-  const floatingAnimProps = createFloatingAnimation(5);
-  const floatingAnimProps2 = createFloatingAnimation(-5, 1.5);
 
   return (
     <div className="min-h-screen bg-gray-900 text-white overflow-hidden">
@@ -693,7 +676,7 @@ export function ModernDarkArtGalleryComponent() {
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-center space-x-2 rtl space-x-reverse px-4">
-              <p className={`${ibmPlexArabic.className} text-lg sm:text-xl text-gray-300 text-center`}>
+              <p className={`text-lg sm:text-xl text-gray-300 text-center`}>
               <span className="inline-block">🤍 </span>
               <span className="inline-block">🌷</span>
                 وَكانت غامضة، شفّافَة، نقيَّة كَـ زهرة التُّوليب التي تحبها
@@ -702,8 +685,8 @@ export function ModernDarkArtGalleryComponent() {
             
             <div className="flex items-center justify-center space-x-2">
               <motion.span
-                animate={floatingAnimProps.animation}
-                transition={floatingAnimProps.transition}
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 1, repeat: Infinity }}
                 className="inline-block"
               >
                 🌷
@@ -712,8 +695,8 @@ export function ModernDarkArtGalleryComponent() {
                 Like Tulips or more tender
               </p>
               <motion.span
-                animate={floatingAnimProps2.animation}
-                transition={floatingAnimProps2.transition}
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 1, repeat: Infinity }}
                 className="inline-block"
               >
                 🌷
