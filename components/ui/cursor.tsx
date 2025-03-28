@@ -9,148 +9,161 @@ interface CursorState {
   isClicking: boolean;
 }
 
-// Define window interface extension for TypeScript
-declare global {
-  interface Window {
-    __updateRibbonTrail?: (points: Array<{x: number, y: number}>) => void;
-  }
+interface PixieDustParticle {
+  id: string;
+  x: number;
+  y: number;
+  size: number;
+  opacity: number;
+  color: string;
+  velocity: { x: number; y: number };
+  rotation: number;
+  life: number;
+  maxLife: number;
 }
 
-// Improved ribbon trail component with persistent rendering
-const RibbonTrail = memo(() => {
-  const [pathPoints, setPathPoints] = useState<string>("");
-  const pointsRef = useRef<Array<{x: number, y: number}>>([]);
+// Magical pixie dust trail component
+const PixieDustTrail = memo(() => {
+  const [particles, setParticles] = useState<PixieDustParticle[]>([]);
   const animationFrameRef = useRef<number | null>(null);
-  const isGeneratingPath = useRef(false);
+  const lastUpdateTime = useRef<number>(Date.now());
   
-  // Generate a path that persists even if not updated frequently
-  const generatePath = useCallback((points: Array<{x: number, y: number}>) => {
-    if (!points || points.length < 2) {
-      return;
+  // Add new particles to the trail
+  const addParticles = useCallback((x: number, y: number, amount: number = 3, speed: number = 1, isClick: boolean = false) => {
+    const newParticles: PixieDustParticle[] = [];
+    
+    // Generate colors based on state
+    const baseColors = isClick 
+      ? ["#FF80BF", "#FFB3D9", "#FF6EB4", "#FFD1E6"]  // Click colors - vibrant pinks
+      : ["#C084FC", "#D8B4FE", "#A855F7", "#E9D5FF"]; // Default colors - elegant purples
+    
+    for (let i = 0; i < amount; i++) {
+      // Create variation in particle position
+      const angle = Math.random() * Math.PI * 2;
+      const distance = Math.random() * 5 * speed;
+      
+      // Get random color from our palette
+      const color = baseColors[Math.floor(Math.random() * baseColors.length)];
+      
+      // Calculate particle properties with slight randomness
+      const size = (Math.random() * 4 + 2) * (isClick ? 1.5 : 1); 
+      const life = Math.random() * 1000 + 1000;
+      const speedFactor = speed * (0.5 + Math.random() * 0.5);
+      
+      newParticles.push({
+        id: `particle-${Date.now()}-${i}-${Math.random()}`,
+        x: x + Math.cos(angle) * distance,
+        y: y + Math.sin(angle) * distance,
+        size,
+        opacity: 0.7 + Math.random() * 0.3,
+        color,
+        velocity: {
+          x: (Math.random() - 0.5) * speedFactor,
+          y: (Math.random() - 0.7) * speedFactor - 0.2, // Slight upward bias
+        },
+        rotation: Math.random() * 360,
+        life,
+        maxLife: life,
+      });
     }
     
-    // Store points for persistent animation
-    pointsRef.current = points;
-    
-    try {
-      // Create a smooth curve with better bezier calculations
-      let path = `M ${points[0].x} ${points[0].y}`;
-      
-      // Use simpler path generation to avoid complex bezier calculations
-      for (let i = 0; i < points.length - 1; i++) {
-        const current = points[i];
-        const next = points[i + 1];
-        
-        // Simple quadratic bezier for better performance and fewer errors
-        const cpx = (current.x + next.x) / 2;
-        const cpy = (current.y + next.y) / 2;
-        path += ` Q ${cpx} ${cpy}, ${next.x} ${next.y}`;
-      }
-      
-      setPathPoints(path);
-    } catch (error) {
-      console.error("Error creating ribbon path:", error);
-      
-      // Simple fallback path
-      if (points.length >= 2) {
-        const simplePath = points.map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `L ${p.x} ${p.y}`)).join(' ');
-        setPathPoints(simplePath);
-      }
-    }
+    setParticles(prev => [...newParticles, ...prev.slice(0, 70)]); // Keep max 70 particles for performance
   }, []);
   
-  // Start a continuous animation loop to keep the trail moving even when not updated
-  const startAnimationLoop = useCallback(() => {
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current);
-    }
+  // Update particle positions and properties based on their velocities and life
+  const updateParticles = useCallback(() => {
+    const now = Date.now();
+    const deltaTime = now - lastUpdateTime.current;
+    lastUpdateTime.current = now;
     
-    // This keeps the trail animated even when mouse stops moving
-    const animate = () => {
-      // Only manipulate points if we have some and aren't actively generating a path
-      if (pointsRef.current.length > 1 && !isGeneratingPath.current) {
-        // Slowly fade the trail by moving points closer together
-        const fadePoints = [...pointsRef.current];
-        
-        // Move points slightly to create fade effect
-        for (let i = 1; i < fadePoints.length; i++) {
-          fadePoints[i].x += (fadePoints[0].x - fadePoints[i].x) * 0.03;
-          fadePoints[i].y += (fadePoints[0].y - fadePoints[i].y) * 0.03;
-        }
-        
-        generatePath(fadePoints);
-      }
+    setParticles(prevParticles => {
+      if (prevParticles.length === 0) return prevParticles;
       
+      return prevParticles
+        .map(particle => {
+          // Calculate new position based on velocity and time
+          const newX = particle.x + particle.velocity.x * deltaTime * 0.05;
+          const newY = particle.y + particle.velocity.y * deltaTime * 0.05;
+          
+          // Slow down over time
+          const slowdownFactor = 0.98;
+          
+          // Reduce life and gradually change properties as life reduces
+          const newLife = particle.life - deltaTime;
+          const lifeRatio = newLife / particle.maxLife;
+          
+          return {
+            ...particle,
+            x: newX,
+            y: newY,
+            life: newLife,
+            opacity: particle.opacity * (lifeRatio * 0.99),
+            size: particle.size * (0.99 + lifeRatio * 0.01),
+            velocity: {
+              x: particle.velocity.x * slowdownFactor,
+              y: particle.velocity.y * slowdownFactor,
+            },
+            rotation: particle.rotation + deltaTime * 0.02,
+          };
+        })
+        .filter(particle => particle.life > 0 && particle.opacity > 0.01);
+    });
+  }, []);
+  
+  // Animation loop for particles
+  useEffect(() => {
+    const animate = () => {
+      updateParticles();
       animationFrameRef.current = requestAnimationFrame(animate);
     };
     
     animationFrameRef.current = requestAnimationFrame(animate);
-  }, [generatePath]);
-  
-  // Expose the update method with continuous animation
-  const updateTrail = useCallback((points: Array<{x: number, y: number}>) => {
-    if (!points || points.length < 2) return;
     
-    isGeneratingPath.current = true;
-    generatePath([...points]); // Use a copy to avoid mutation issues
-    isGeneratingPath.current = false;
-  }, [generatePath]);
-  
-  // Register the update method and start animation loop
-  useEffect(() => {
+    // Register update method to global for parent component access
     if (typeof window !== 'undefined') {
-      window.__updateRibbonTrail = updateTrail;
-      startAnimationLoop();
+      window.__addPixieDustParticles = addParticles;
     }
     
     return () => {
-      if (typeof window !== 'undefined' && window.__updateRibbonTrail) {
-        window.__updateRibbonTrail = undefined;
-      }
-      
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
+      
+      if (typeof window !== 'undefined' && window.__addPixieDustParticles) {
+        window.__addPixieDustParticles = undefined;
+      }
     };
-  }, [updateTrail, startAnimationLoop]);
-  
-  // Don't render if no path
-  if (!pathPoints) return null;
-  
+  }, [updateParticles, addParticles]);
+
   return (
-    <svg
-      className="ribbon-trail-container"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        pointerEvents: 'none',
-        zIndex: 998,
-        overflow: 'visible'
-      }}
-    >
-      <defs>
-        <linearGradient id="ribbonGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="rgba(255, 120, 169, 0.8)" />
-          <stop offset="50%" stopColor="rgba(216, 180, 254, 0.6)" />
-          <stop offset="100%" stopColor="rgba(173, 216, 230, 0.3)" />
-        </linearGradient>
-      </defs>
-      <path
-        d={pathPoints}
-        className="ribbon-trail"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={{ pointerEvents: 'none' }}
-      />
-    </svg>
+    <div className="pixie-dust-container">
+      {particles.map(particle => (
+        <div
+          key={particle.id}
+          className="pixie-dust-particle"
+          style={{
+            left: `${particle.x}px`,
+            top: `${particle.y}px`,
+            width: `${particle.size}px`,
+            height: `${particle.size}px`,
+            opacity: particle.opacity,
+            backgroundColor: particle.color,
+            transform: `rotate(${particle.rotation}deg) scale(${particle.life / particle.maxLife * 0.5 + 0.5})`,
+          }}
+        />
+      ))}
+    </div>
   );
 });
 
-RibbonTrail.displayName = 'RibbonTrail';
+PixieDustTrail.displayName = 'PixieDustTrail';
+
+// Define window interface extension for TypeScript
+declare global {
+  interface Window {
+    __addPixieDustParticles?: (x: number, y: number, amount?: number, speed?: number, isClick?: boolean) => void;
+  }
+}
 
 // Enhanced butterfly SVG component with gallery-inspired colors
 const ButterflySvg = memo(({ 
@@ -337,60 +350,12 @@ export const ButterflyFeministCursor = () => {
   
   // Refs for performance optimization
   const lastPositionRef = useRef({ x: -100, y: -100 });
-  const trailPointsRef = useRef<Array<{x: number, y: number}>>([]);
+  const positionHistoryRef = useRef<Array<{x: number, y: number}>>([]);
   const rafIdRef = useRef<number | null>(null);
-  const updateTrailTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastUpdateTimeRef = useRef<number>(0);
-  const trailFailsafeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastMovementTimeRef = useRef<number>(Date.now());
+  const lastAddedParticleTime = useRef<number>(0);
+  const mouseSpeedRef = useRef<number>(0);
   
-  // Reset the trail if no movement detected for a while
-  const setupTrailFailsafe = useCallback(() => {
-    // Clear any existing timeout
-    if (trailFailsafeTimerRef.current) {
-      clearTimeout(trailFailsafeTimerRef.current);
-    }
-    
-    // Set up failsafe to reset the trail if no movement detected
-    trailFailsafeTimerRef.current = setTimeout(() => {
-      const timeSinceLastMovement = Date.now() - lastMovementTimeRef.current;
-      
-      // If no movement for 2 seconds, reset trail to ensure it doesn't get stuck
-      if (timeSinceLastMovement > 2000) {
-        // Reset the trail points
-        trailPointsRef.current = [];
-        
-        if (window.__updateRibbonTrail) {
-          // Force an update with cursor position to restart the trail
-          if (cursorState.position.x > 0 && cursorState.position.y > 0) {
-            const pos = cursorState.position;
-            const simpleTrail = [
-              { x: pos.x, y: pos.y },
-              { x: pos.x + 1, y: pos.y + 1 }
-            ];
-            window.__updateRibbonTrail(simpleTrail);
-          }
-        }
-      }
-      
-      // Continue checking
-      setupTrailFailsafe();
-    }, 2000);
-  }, [cursorState.position]);
-
-  // Detect pointer hover elements
-  const isHoverableElement = useCallback((target: HTMLElement): boolean => {
-    if (!target) return false;
-    
-    return target.tagName.toLowerCase() === 'button' || 
-      target.tagName.toLowerCase() === 'a' ||
-      target.closest('button') !== null ||
-      target.closest('a') !== null ||
-      target.getAttribute('role') === 'button' ||
-      window.getComputedStyle(target).cursor === 'pointer';
-  }, []);
-
-  // Update cursor position with optimized ribbon trail
+  // Track pointer movement and generate trail particles based on movement
   const updateCursorPosition = useCallback((e: MouseEvent) => {
     if (rafIdRef.current !== null) {
       cancelAnimationFrame(rafIdRef.current);
@@ -402,44 +367,54 @@ export const ButterflyFeministCursor = () => {
       newPosition.y - lastPositionRef.current.y
     );
     
-    // Update last movement time for failsafe
-    lastMovementTimeRef.current = Date.now();
+    // Calculate speed for trail intensity
+    mouseSpeedRef.current = moveDistance;
     
-    // Add trail points when there's significant movement
-    if (moveDistance > 2) {  // Reduced threshold for more frequent points
-      // Update position and add to trail
-      lastPositionRef.current = newPosition;
-      
-      // Keep a reasonable number of points for performance and visual quality
-      if (trailPointsRef.current.length > 15) {
-        trailPointsRef.current = trailPointsRef.current.slice(0, 15);
-      }
-      
-      // Add new position to the beginning of the array
-      trailPointsRef.current = [
-        newPosition,
-        ...trailPointsRef.current
-      ];
-      
-      // Update trail immediately for responsive feeling
-      if (window.__updateRibbonTrail && trailPointsRef.current.length > 1) {
-        // Clear any pending timeout to avoid race conditions
-        if (updateTrailTimeoutRef.current) {
-          clearTimeout(updateTrailTimeoutRef.current);
+    // Store position for history-based trail generation
+    positionHistoryRef.current = [
+      newPosition,
+      ...positionHistoryRef.current.slice(0, 5)
+    ];
+    
+    // Add pixie dust particles when there's movement
+    const now = Date.now();
+    const timeSinceLastParticle = now - lastAddedParticleTime.current;
+    
+    // Throttle particle generation based on speed and time
+    if (moveDistance > 3 && timeSinceLastParticle > 20) {
+      if (window.__addPixieDustParticles) {
+        // Calculate particle amount based on speed
+        const particleAmount = Math.min(Math.floor(moveDistance / 5) + 1, 5);
+        
+        // Generate particles at current position
+        window.__addPixieDustParticles(
+          newPosition.x, 
+          newPosition.y, 
+          particleAmount,
+          moveDistance / 20,
+          cursorState.isClicking
+        );
+        
+        // Occasionally add particles along the movement path for smoother trails
+        if (moveDistance > 20 && positionHistoryRef.current.length >= 2) {
+          const midPoint = {
+            x: (positionHistoryRef.current[0].x + positionHistoryRef.current[1].x) / 2,
+            y: (positionHistoryRef.current[0].y + positionHistoryRef.current[1].y) / 2
+          };
+          window.__addPixieDustParticles(
+            midPoint.x,
+            midPoint.y,
+            Math.max(1, particleAmount - 1),
+            moveDistance / 25, 
+            false
+          );
         }
         
-        // Use timeout to batch updates for performance
-        updateTrailTimeoutRef.current = setTimeout(() => {
-          if (window.__updateRibbonTrail) {
-            // Clone the points to avoid mutation issues
-            const pointsToSend = [...trailPointsRef.current];
-            window.__updateRibbonTrail(pointsToSend);
-            lastUpdateTimeRef.current = performance.now();
-          }
-          updateTrailTimeoutRef.current = null;
-        }, 0);
+        lastAddedParticleTime.current = now;
       }
     }
+    
+    lastPositionRef.current = newPosition;
     
     // Update cursor position state
     rafIdRef.current = requestAnimationFrame(() => {
@@ -453,7 +428,7 @@ export const ButterflyFeministCursor = () => {
     if (Math.random() < 0.01) {
       setSparkleCount(prev => prev + 1);
     }
-  }, []);
+  }, [cursorState.isClicking]);
 
   // Initialize and cleanup
   useEffect(() => {
@@ -470,23 +445,38 @@ export const ButterflyFeministCursor = () => {
     // Short delay to prevent initial position flash
     const timer = setTimeout(() => setIsVisible(true), 100);
 
-    // Set up failsafe timer
-    setupTrailFailsafe();
-
     // Event handlers
     const handleElementHover = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (!target) return;
       
+      const isHovering = target.tagName.toLowerCase() === 'button' || 
+        target.tagName.toLowerCase() === 'a' ||
+        target.closest('button') !== null ||
+        target.closest('a') !== null ||
+        target.getAttribute('role') === 'button' ||
+        window.getComputedStyle(target).cursor === 'pointer';
+      
       setCursorState(prev => ({
         ...prev,
-        isHovering: isHoverableElement(target)
+        isHovering
       }));
     };
 
     const handleMouseDown = () => {
       setCursorState(prev => ({ ...prev, isClicking: true }));
       setSparkleCount(prev => prev + 1);
+      
+      // Add a burst of particles on click
+      if (window.__addPixieDustParticles && lastPositionRef.current.x > 0) {
+        window.__addPixieDustParticles(
+          lastPositionRef.current.x,
+          lastPositionRef.current.y,
+          12, // More particles for click
+          2,  // Faster speed
+          true // Is a click
+        );
+      }
     };
     
     const handleMouseUp = () => {
@@ -504,19 +494,13 @@ export const ButterflyFeministCursor = () => {
       if (rafIdRef.current !== null) {
         cancelAnimationFrame(rafIdRef.current);
       }
-      if (updateTrailTimeoutRef.current) {
-        clearTimeout(updateTrailTimeoutRef.current);
-      }
-      if (trailFailsafeTimerRef.current) {
-        clearTimeout(trailFailsafeTimerRef.current);
-      }
       clearTimeout(timer);
       document.removeEventListener("mousemove", updateCursorPosition);
       document.removeEventListener("mouseover", handleElementHover);
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
     };
-  }, [updateCursorPosition, isHoverableElement, setupTrailFailsafe]);
+  }, [updateCursorPosition]);
 
   // Don't render on mobile or before positioning or if running on server
   if (typeof window === 'undefined' || isMobile || !isVisible) return null;
@@ -525,8 +509,8 @@ export const ButterflyFeministCursor = () => {
 
   return (
     <>
-      {/* New ribbon trail */}
-      <RibbonTrail />
+      {/* New pixie dust trail */}
+      <PixieDustTrail />
     
       {/* Main cursor */}
       <motion.div 
