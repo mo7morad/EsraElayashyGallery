@@ -4,13 +4,13 @@ import { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: "Esra ElAyashy",
-  description: "Experience the visual artistry of Esra Elayashy through a stunning collection of paintings and landscapes.",
+  description: "Immerse yourself in Esra Elayashy's stunning gallery, featuring a mesmerizing collection of art, photography, and paintings. Discover a world of creativity through captivating and expressive masterpieces.",
   alternates: {
     canonical: 'https://esraelayashy.me',
   },
   openGraph: {
     title: "Esra Elayashy Gallery | Art & Photography",
-    description: "Experience the visual artistry of Esra Elayashy through a stunning collection of paintings and landscapes.",
+    description: "Immerse yourself in Esra Elayashy's stunning gallery, featuring a mesmerizing collection of art, photography, and paintings. Discover a world of creativity through captivating and expressive masterpieces.",
     images: [
       {
         url: '/images/1@January_28_2015.JPG',
