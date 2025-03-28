@@ -397,14 +397,6 @@ const gallery: ImageType[] = [
     type: 'video'
   },
   {
-    src: "./clips/her.mp4",
-    alt: "One of my favorite sketches ✨💜",
-    date: "May 14, 2021",
-    description: "One of my favorite sketches ✨💜",
-    category: "clips",
-    type: 'video'
-  },
-  {
     src: "./clips/cairo.mp4",
     alt: "The sky takes on shades of orange during sunrise and sunset , the colour that gives u hope that the sun will set only to rise again 🌅",
     date: "September 11, 2021",
@@ -717,8 +709,16 @@ export function ModernDarkArtGalleryComponent() {
             
             <div className="flex items-center justify-center space-x-2">
               <motion.span
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 1, repeat: Infinity }}
+                animate={{ 
+                  y: [0, -4, 0],
+                  rotate: [0, 3, 0]
+                }}
+                transition={{ 
+                  duration: 2.2, 
+                  repeat: Infinity, 
+                  ease: "easeInOut",
+                  times: [0, 0.5, 1]
+                }}
                 className="inline-block"
               >
                 🌷
@@ -727,8 +727,17 @@ export function ModernDarkArtGalleryComponent() {
                 Like Tulips or more tender
               </p>
               <motion.span
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 1, repeat: Infinity }}
+                animate={{ 
+                  y: [0, -5, 0],
+                  rotate: [0, -2, 0]
+                }}
+                transition={{ 
+                  duration: 1.8, 
+                  repeat: Infinity, 
+                  ease: "easeInOut",
+                  delay: 0.7,
+                  times: [0, 0.5, 1]
+                }}
                 className="inline-block"
               >
                 🌷
