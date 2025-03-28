@@ -418,13 +418,13 @@ const gallery: ImageType[] = [
     thumbnail: "./thumbnails/collection.jpg" // Add thumbnail path
   },
   {
-    src: "./clips/musuem.mp4",
+    src: "./clips/museum.mp4",
     alt: "A visit to a museum is a search for beauty , truth , and meaning in our lives Go to museums as often as u can ✨\n— Maira Kalman\n📍Egyptian museum 🇪🇬",
     date: "January 19, 2022",
     description: "A visit to a museum is a search for beauty , truth , and meaning in our lives Go to museums as often as u can ✨\n— Maira Kalman\n📍Egyptian museum 🇪🇬", 
     category: "clips",
     type: 'video',
-    thumbnail: "./thumbnails/musuem.jpg" // Fix: Match exact filename with typo
+    thumbnail: "./thumbnails/museum.jpg" // Fix: Match exact filename with typo
   },
 ]
 
