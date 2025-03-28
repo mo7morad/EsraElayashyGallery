@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Add security headers for SEO benefit
+  // Add security headers
   async headers() {
     return [
       {
@@ -26,16 +26,12 @@ const nextConfig = {
       },
     ];
   },
-  // Improve metadata for social sharing
+  // Image optimization settings
   images: {
     domains: ['esraelayashy.me'],
     formats: ['image/avif', 'image/webp'],
-  },
-  // Create web app manifest for SEO
-  experimental: {
-    // Enable modern image formats for performance
-    optimizeImages: true,
   }
+  // Removed deprecated experimental.optimizeImages option
 };
 
 export default nextConfig;
