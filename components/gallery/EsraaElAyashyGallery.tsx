@@ -505,17 +505,17 @@ function GalleryItem({ item, index }: { item: ImageType; index: number }) {
               <Image
                 src={item.src}
                 alt={item.alt}
-                width={500}  // Increased from 500 to 800 for higher resolution
-                height={500}  // Increased from 500 to 800 for higher resolution
+                width={400}  // Reduced from 500 to 400 for better mobile performance
+                height={400}  // Reduced from 500 to 400 for better mobile performance
                 className={cn(
                   "w-full h-full object-cover",
                   inView ? "opacity-100" : "opacity-0"
                 )}
-                loading={index < 4 ? "eager" : "lazy"}
+                loading={index < 8 ? "eager" : "lazy"} // Load only first 8 images eagerly
                 placeholder="blur"
-                sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" // Add proper responsive sizes
-                blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx4eHRoaHSQtJSAyVC08MTY3LjIyOUFTRjo/Tj4yMklaTj5FUVFhYnJydnJPVGdwaWf/2wBDARUXFx4aHR4eHWhnOjE6YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWH/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-                style={{ transition: "opacity 0.3s ease-out" }}
+                blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAM"
+                sizes="(max-width: 640px) 95vw, (max-width: 768px) 45vw, (max-width: 1024px) 30vw, 25vw"
+                quality={80} // Reduced quality for better performance
               />
             )}
           </>
@@ -556,11 +556,26 @@ export function ModernDarkArtGalleryComponent() {
   const [isLoading, setIsLoading] = useState(true)
   const [direction, setDirection] = useState(0);
   const [loadedItems, setLoadedItems] = useState<Set<string>>(new Set())
+  const [itemsToShow, setItemsToShow] = useState(12); // Show fewer items initially
+  const [hasMore, setHasMore] = useState(true);
   
   // Memoize filtered items to prevent unnecessary recalculation
   const filteredItems = useMemo(() => {
     return sortedItems.filter(item => item.category === filter)
   }, [filter])
+
+  const displayedItems = useMemo(() => {
+    return filteredItems.slice(0, itemsToShow);
+  }, [filteredItems, itemsToShow]);
+
+  const loadMoreItems = () => {
+    if (itemsToShow + 12 >= filteredItems.length) {
+      setItemsToShow(filteredItems.length);
+      setHasMore(false);
+    } else {
+      setItemsToShow(itemsToShow + 12);
+    }
+  };
   
   const handlePrevious = useCallback(() => {
     setDirection(-1);
@@ -907,7 +922,7 @@ export function ModernDarkArtGalleryComponent() {
         </div>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filteredItems.map((item, index) => (
+          {displayedItems.map((item, index) => (
             <div 
               key={index} 
               onClick={() => setSelectedItem(index)}
@@ -917,7 +932,13 @@ export function ModernDarkArtGalleryComponent() {
             </div>
           ))}
         </div>
-        
+        {hasMore && (
+          <div className="flex justify-center mt-8 mb-12">
+            <Button onClick={loadMoreItems} variant="outline" className="bg-gray-800 text-white">
+              Load More
+            </Button>
+          </div>
+        )}
         <Dialog open={selectedItem !== null} onOpenChange={() => setSelectedItem(null)}>
           <DialogContent className="max-w-[95vw] h-[90vh] bg-gray-900/95 border-none p-0 overflow-hidden backdrop-blur-lg">
             <AnimatePresence mode="wait">

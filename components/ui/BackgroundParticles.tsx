@@ -72,7 +72,8 @@ export function BackgroundParticles() {
   const [isReducedMotion, setIsReducedMotion] = useState(false);
 
   const particles = useMemo(() => {
-    const particleCount = 65;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const particleCount = isMobile ? 25 : 65; // Reduced from 65 for mobile
     const colors = [
       'hsl(190, 90%, 65%)',
       'hsl(270, 70%, 72%)',
@@ -121,7 +122,10 @@ export function BackgroundParticles() {
 
   const visibleParticles = useMemo(() => {
     if (!mounted || windowSize.width === 0 || isReducedMotion) return [];
-    const scaleFactor = windowSize.width < 768 ? 0.75 : windowSize.width < 1024 ? 0.85 : 1;
+    const scaleFactor = 
+      windowSize.width < 640 ? 0.4 : 
+      windowSize.width < 768 ? 0.6 : 
+      windowSize.width < 1024 ? 0.75 : 1;
     return particles.filter((_, i) => i % Math.round(1 / scaleFactor) === 0);
   }, [mounted, particles, windowSize, isReducedMotion]);
 

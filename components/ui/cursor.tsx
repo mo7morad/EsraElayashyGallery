@@ -545,7 +545,7 @@ export const ButterflyFeministCursor = () => {
   );
 };
 
-// Add alias export for DotCursor to fix the import error in layout.tsx
+// Single export as alias - fixing duplicate declaration error
 export const DotCursor = ButterflyFeministCursor;
 
 export default ButterflyFeministCursor;

@@ -1,16 +1,25 @@
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
+import { Noto_Naskh_Arabic } from "next/font/google" // Add proper import for Arabic font
 import "./globals.css"
 import { ThemeProvider } from "./providers/theme-provider"
 import { DotCursor } from "@/components/ui/cursor"
 import { BackgroundParticles } from "@/components/ui/BackgroundParticles"
-<meta name="theme-color" content="#121212" />
 
 const inter = Inter({ 
   subsets: ["latin"],
   display: 'swap',
   preload: true,
-  fallback: ['system-ui', 'Arial', 'sans-serif'] 
+  fallback: ['system-ui', 'Arial', 'sans-serif']
+})
+
+// Define Arabic font using Next.js font system
+const notoNaskhArabic = Noto_Naskh_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '700'],
+  display: 'swap',
+  preload: true,
+  variable: '--font-arabic',
 })
 
 export const metadata: Metadata = {
@@ -74,7 +83,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${notoNaskhArabic.variable}`}>
       <head>
         <meta name="author" content="Esra Elayashy" />
         <meta name="robots" content="index, follow" />
@@ -97,7 +106,7 @@ export default function RootLayout({
           type="image/jpeg"
         />
         
-        {/* Removed duplicate preload and DNS prefetch */}
+        {/* Remove problematic font preload that used string event handlers */}
       </head>
       <body className={inter.className}>
         <ThemeProvider
@@ -118,7 +127,7 @@ export default function RootLayout({
                 "name": "Esra Elayashy",
                 "url": "https://esraelayashy.me",
                 "image": "https://esraelayashy.me/images/main.jpg",
-                "logo": "https://esraelayashy.me/images/favicon.ico", 
+                "logo": "https://esraelayashy.me/images/favicon.ico",
                 "sameAs": [
                   "https://www.instagram.com/esraa_elayashy/"
                 ],

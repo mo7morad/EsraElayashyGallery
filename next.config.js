@@ -5,10 +5,10 @@ const nextConfig = {
   // Image optimization settings
   images: {
     formats: ['image/avif', 'image/webp'], // Enable AVIF and WebP
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 512, 768],
+    deviceSizes: [320, 480, 640, 768, 1024, 1200], // Optimized sizes focusing on mobile
+    imageSizes: [16, 32, 64, 96, 128, 256], // Reduced number of sizes
     domains: ['esraelayashy.me'], // Allow optimization for images from this domain
-    minimumCacheTTL: 60, // Cache optimized images for 1 minute
+    minimumCacheTTL: 86400, // Cache for 1 day
     dangerouslyAllowSVG: false, // Disallow SVG optimization
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     unoptimized: false, // Ensure images are optimized by Next.js
@@ -22,7 +22,7 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable'
+            value: 'public, max-age=86400, stale-while-revalidate=31536000' // Use stale-while-revalidate
           }
         ]
       },
