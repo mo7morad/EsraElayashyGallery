@@ -115,12 +115,13 @@ export default function RootLayout({
                 "name": "Esra Elayashy",
                 "url": "https://esraelayashy.me",
                 "image": "https://esraelayashy.me/images/main.jpg",
+                "logo": "https://esraelayashy.me/images/favicon.ico", 
                 "sameAs": [
                   "https://www.instagram.com/esraa_elayashy/"
                 ],
                 "jobTitle": "Artist & Photographer",
                 "nationality": "Egyptian",
-                "description": "Egyptian artist and photographer capturing the beauty of landscapes, and captivating paintings."
+                "description": "Gifted Egyptian artist and photographer with captivating artworks."
               })
             }}
           />
