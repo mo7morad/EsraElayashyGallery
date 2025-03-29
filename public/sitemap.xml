@@ -3,18 +3,18 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://esraelayashy.me</loc>
-    <lastmod>2024-06-01</lastmod>
+    <lastmod>2024-07-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://esraelayashy.me/images/main.jpg</image:loc>
       <image:title>Esra Elayashy - Artist &amp; Photographer</image:title>
-      <image:caption>Egyptian artist and photographer showcasing of paintings and landscapes</image:caption>
+      <image:caption>Egyptian artist and photographer showcasing of elegant paintings and landscapes</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://esraelayashy.me/info</loc>
-    <lastmod>2024-06-01</lastmod>
+    <lastmod>2024-07-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -25,20 +25,8 @@
   </url>
   <url>
     <loc>https://esraelayashy.me/contact</loc>
-    <lastmod>2024-06-01</lastmod>
+    <lastmod>2024-07-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://esraelayashy.me/portfolio</loc>
-    <lastmod>2024-06-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://esraelayashy.me/exhibitions</loc>
-    <lastmod>2024-06-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
 </urlset>
