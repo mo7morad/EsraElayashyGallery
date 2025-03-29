@@ -82,7 +82,14 @@ const nextConfig = {
             value: 'strict-origin-when-cross-origin',
           }
         ]
-      }
+      },
+      {
+        source: '/_next/static/media/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+        ],
+      },
     ]
   },
 
@@ -99,7 +106,9 @@ const nextConfig = {
   webpack(config) {
     // Continue using existing webpack config
     return config;
-  }
+  },
+
+  optimizeFonts: true,
 }
 
 module.exports = nextConfig

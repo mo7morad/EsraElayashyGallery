@@ -6,7 +6,12 @@ import { DotCursor } from "@/components/ui/cursor"
 import { BackgroundParticles } from "@/components/ui/BackgroundParticles"
 <meta name="theme-color" content="#121212" />
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({ 
+  subsets: ["latin"],
+  display: 'swap',
+  preload: true,
+  fallback: ['system-ui', 'Arial', 'sans-serif'] 
+})
 
 export const metadata: Metadata = {
   title: "Esra Elayashy | Egyptian Artist & Photographer",
@@ -80,29 +85,19 @@ export default function RootLayout({
         <meta name="image-rendering" content="high-quality" />
         
         {/* Add preconnect for performance optimization */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        
-        {/* Preload critical fonts */}
-        <link 
-          rel="preload" 
-          href="/fonts/inter.woff2" 
-          as="font" 
-          type="font/woff2" 
-          crossOrigin="anonymous" 
-        />
         
         {/* Preload critical images */}
         <link
           rel="preload"
           href="/images/main.jpg"
           as="image"
+          fetchPriority="high"
           type="image/jpeg"
         />
         
-        {/* Add DNS prefetch for common resources */}
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Removed duplicate preload and DNS prefetch */}
       </head>
       <body className={inter.className}>
         <ThemeProvider

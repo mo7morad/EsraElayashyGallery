@@ -54,6 +54,9 @@ body {
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
+    --font-inter: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-playfair: 'Playfair Display', Georgia, serif;
+    --font-arabic: 'Noto Naskh Arabic', Arial, sans-serif;
   }
   .dark {
     --background: 0 0% 3.9%;
@@ -198,8 +201,7 @@ body {
 .rtl-text, .direction-rtl { direction: rtl; }
 .rtl-text { text-align: right; }
 .font-arabic {
-  font-family: 'Noto Naskh Arabic', serif;
-  direction: rtl;
+  font-family: var(--font-arabic);
 }
 
 /* Loader styles */
