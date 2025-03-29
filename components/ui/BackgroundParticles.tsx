@@ -27,12 +27,12 @@ const ParticleItem = memo(({ particle }: { particle: Particle }) => (
     initial={{ 
       x: `${particle.startPositionX}vw`, 
       y: `${particle.startPositionY}vh`,
-      opacity: 0.9
+      opacity: 0.75
     }}
     animate={{ 
       x: `${particle.endX}vw`,
       y: `${particle.endY}vh`,
-      opacity: [0.3, 1, 0.5, 0.8, 0.3], // Twinkling effect
+      opacity: [0.5, 1, 0.5],
     }}
     transition={{
       duration: particle.duration / 1000,
@@ -49,14 +49,13 @@ const ParticleItem = memo(({ particle }: { particle: Particle }) => (
           ${particle.color} 20%, 
           rgba(255, 255, 255, 0) 80%)`,
         mixBlendMode: 'screen',
-        boxShadow: `0px 0px 10px 2px ${particle.color}`, // Glow effect
       }}
       animate={{ 
-        scale: [0.5, 1.8, 0.7, 1.3, 0.5], // Randomized twinkle effect
-        opacity: [1, 0.4, 1, 0.6, 1]
+        scale: [0.5, 1.8, 0.5],
+        opacity: [1, 0.6, 1]
       }}
       transition={{
-        duration: 4,
+        duration: 3,
         delay: particle.scaleDelay / 1000,
         repeat: Infinity,
         ease: 'easeInOut'
@@ -74,7 +73,7 @@ export function BackgroundParticles() {
 
   const particles = useMemo(() => {
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-    const particleCount = isMobile ? 25 : 65; // Reduced from 65 for mobile
+    const particleCount = isMobile ? 55 : 75; // Reduced from 65 for mobile
     const colors = [
       'hsl(190, 90%, 65%)',
       'hsl(270, 70%, 72%)',
