@@ -14,78 +14,46 @@ const nextConfig = {
     unoptimized: false, // Ensure images are optimized by Next.js
   },
   
-  // Add efficient caching with HTTP headers
-  async headers() {
-    return [
-      {
-        source: '/images/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable'
-          }
-        ]
-      },
-      {
-        source: '/clips/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable'
-          }
-        ]
-      },
-      {
-        source: '/_next/image/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable'
-          }
-        ]
-      },
-      {
-        source: '/static/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable'
-          }
-        ]
-      },
-      {
-        source: '/thumbnails/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable'
-          }
-        ]
-      },
-      {
-        source: '/(.*)',
-        headers: [
-          {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff',
-          },
-          {
-            key: 'X-Frame-Options',
-            value: 'DENY',
-          },
-          {
-            key: 'X-XSS-Protection',
-            value: '1; mode=block',
-          },
-          {
-            key: 'Referrer-Policy',
-            value: 'strict-origin-when-cross-origin',
-          }
-        ]
-      }
-    ]
-  },
-
+  // Only include headers when not using static export
+  ...(process.env.GITHUB_PAGES ? {} : {
+    async headers() {
+      return [
+        {
+          source: '/images/:path*',
+          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]
+        },
+        {
+          source: '/clips/:path*',
+          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]
+        },
+        {
+          source: '/_next/image/:path*',
+          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]
+        },
+        {
+          source: '/static/:path*',
+          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]
+        },
+        {
+          source: '/thumbnails/:path*',
+          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]
+        },
+        {
+          source: '/(.*)',
+          headers: [
+            { key: 'X-Content-Type-Options', value: 'nosniff' },
+            { key: 'X-Frame-Options', value: 'DENY' },
+            { key: 'X-XSS-Protection', value: '1; mode=block' },
+            { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }
+          ]
+        }
+      ]
+    }
+  }),
+  
+  // Configure for GitHub Pages static export
+  output: process.env.GITHUB_PAGES ? 'export' : undefined,
+  
   // Enable compression for better performance
   compress: true,
   
@@ -102,4 +70,4 @@ const nextConfig = {
   }
 }
 
-module.exports = nextConfig
+export default nextConfig
