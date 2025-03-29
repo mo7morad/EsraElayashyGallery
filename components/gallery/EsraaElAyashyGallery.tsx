@@ -33,7 +33,7 @@ const pictureDescription = "A picture is a poem without words ... 🌌💙 \n -H
 const gallery: ImageType[] = [
   {
     src: "./images/1@January_28_2015.JPG",
-    alt: "Egyptian sunset view over the Nile River captured by Esra Elayashy on January 28, 2015",
+    alt: "Egyptian sunset view over the Nile River",
     date: "January 28, 2015",
     description: "Taken by Me 🙈❤",
     category: "paintings",
@@ -41,7 +41,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/2@November_21_2016.jpg",
-    alt: "Egyptian beach scene with seashells and decorative sandal by Esra Elayashy",
+    alt: "Beach scene with seashells and decorative sandal",
     date: "November 21, 2016",
     description: "Beach 🌞🌊🐚",
     category: "paintings",
@@ -234,7 +234,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/26@May_14_2021.png",
-    alt: "Sketch",
+    alt: "Brain combined with heart artwork",
     date: "May 14, 2021",
     description: "One of my favorite sketches ✨",
     category: "paintings",
@@ -242,7 +242,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/27@May_28_2021.jpg",
-    alt: "Flower",
+    alt: "Scenery with flowers",
     date: "May 28, 2021",
     description: "Sabır çiçektir, mutlaka açar. 🌺",
     category: "paintings",
@@ -250,7 +250,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/28@June_25_2021.jpg",
-    alt: "Elegance",
+    alt: "Feminine elegant outfit",
     date: "June 25, 2021",
     description: "Elegance means being beautiful both on the inside and out ✨💜 \n -Coco Chanel",
     category: "paintings",
@@ -258,7 +258,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/29@July_9_2021.jpg",
-    alt: "Life",
+    alt: "Tuilps with a view",
     date: "July 9, 2021",
     description: "Ben istiyorum ki yorulmadan, yormadan yasayalim. Icimizde suphe olmadan sevip sevilelim. Beraberken de ozgur olunabilsin. Insanlar birbirlerini taniyabilsin. Kalbinden emin olarak yasamanin guzelligini elimizin tersiyle itmeyelim. 🌷✨",
     category: "paintings",
@@ -266,7 +266,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/30@July_31_2021.jpg",
-    alt: "Beach",
+    alt: "Quite beach scene",
     date: "July 31, 2021",
     description: "To escape and sit quietly on the beach - that's my idea of paradise ✨💙",
     category: "paintings",
@@ -274,7 +274,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/31@September_11_2021.jpg",
-    alt: "Sunrise",
+    alt: "Cairo sunset",
     date: "September 11, 2021",
     description: "The sky takes on shades of orange during sunrise and sunset, the colour that gives u hope that the sun will set only to rise again 🌅",
     category: "paintings",
@@ -282,7 +282,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/32@October_21_2021.jpg",
-    alt: "Hope",
+    alt: "Tulips",
     date: "October 21, 2021",
     description: "Umut et, ama beklentin olmasın. O zaman belki hayal kırıklığı yerine bir mucize yaşarsın.✨",
     category: "paintings",
@@ -290,7 +290,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/33@January_1_2022.jpg",
-    alt: "Limitless",
+    alt: "Elegent nail polish with tuilps",
     date: "January 1, 2022",
     description: "The artist's world is limitless ... ✨",
     category: "paintings",
@@ -298,7 +298,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/34@January_19_2022.jpg",
-    alt: "Museum",
+    alt: "The Egyptian Museum",
     date: "January 19, 2022",
     description: "A visit to a museum is a search for beauty, truth, and meaning in our lives. Go to museums as often as u can ✨ \n— Maira Kalman",
     category: "paintings",
@@ -314,7 +314,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/36@August_7_2022.jpg",
-    alt: "Silent hour",
+    alt: "Swing in quite woods",
     date: "August 7, 2022",
     description: "I love the silent hour of night, For blissful dreams may then arise, Revealing to my charmed sight What may not bless my waking eyes. 🌌✨ \n— Anne Brontë",
     category: "paintings",
@@ -322,7 +322,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/36_2@August_7_2022.jpg",
-    alt: "Silent hour",
+    alt: "Swing artwork",
     date: "January 31, 2018",
     description: "ببطء.. لكن بثبات وبنفس الطريقة التي يحول بها الخريف شكل الغابة، حولتني آلاف التغييرات الصغيرة إلى شخص آخر  🍂",
     category: "paintings",
@@ -331,7 +331,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/6_facebook@21_June_2019.jpg",
-    alt: "Placeholder",
+    alt: "Hand holding a heart",
     date: "June 21, 2019",
     description: "Bound by heart, held by hands, and nurtured like a rose. 🌺🫀",
     category: "paintings",
@@ -339,7 +339,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/36_3@August_7_2022.jpg",
-    alt: "Placeholder",
+    alt: "Framed artwork of a swing in the woods",
     date: "August 7, 2022",
     description: "",
     category: "paintings",
@@ -347,7 +347,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/37@March_26_2025.jpg",
-    alt: "Placeholder",
+    alt: "Framed artwork of icey house in mountains",
     date: "March 26, 2025",
     description: "",
     category: "paintings",
@@ -355,7 +355,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/38@March_26_2025.jpg",
-    alt: "Placeholder",
+    alt: "Lake scene with ducks",
     date: "March 26, 2025",
     description: "",
     category: "paintings",
@@ -363,7 +363,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/39@March_26_2025.jpg",
-    alt: "Placeholder",
+    alt: "Framed artwork of ballons",
     date: "March 26, 2025",
     description: "",
     category: "paintings",
@@ -371,7 +371,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./images/40@March_26_2025.jpg",
-    alt: "Placeholder",
+    alt: "Vase of growing flowers",
     date: "March 26, 2025",
     description: "",
     category: "paintings",
@@ -383,7 +383,7 @@ const gallery: ImageType[] = [
   // Example clip entries with thumbnails
   {
     src: "./clips/starrynight.mp4",
-    alt: "Starry Night 🌌\nWhat is done in love is done well ! 💙",
+    alt: "Starry Night reel",
     date: "May 6, 2021",
     description: "Starry Night 🌌\nWhat is done in love is done well ! 💙",
     category: "clips",
@@ -392,7 +392,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./clips/view.mp4",
-    alt: "I like people who get excited about watching a sunset , the sound of the ocean , the smell of rain , and starry nights ✨\n— Brooke Hampton",
+    alt: "Scenery sunset reel",
     date: "May 10, 2021",
     description: "I like people who get excited about watching a sunset , the sound of the ocean , the smell of rain , and starry nights ✨\n— Brooke Hampton",
     category: "clips",
@@ -401,7 +401,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./clips/cairo.mp4",
-    alt: "The sky takes on shades of orange during sunrise and sunset , the colour that gives u hope that the sun will set only to rise again 🌅",
+    alt: "Cairo sunset reel",
     date: "September 11, 2021",
     description: "The sky takes on shades of orange during sunrise and sunset , the colour that gives u hope that the sun will set only to rise again 🌅", 
     category: "clips",
@@ -410,7 +410,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./clips/collection.mp4",
-    alt: "The artist's world is limitless ... ✨",
+    alt: "Elegent nail polish with tuilps reel",
     date: "January 1, 2023",
     description: "The artist's world is limitless ... ✨", 
     category: "clips",
@@ -419,7 +419,7 @@ const gallery: ImageType[] = [
   },
   {
     src: "./clips/museum.mp4",
-    alt: "A visit to a museum is a search for beauty , truth , and meaning in our lives Go to museums as often as u can ✨\n— Maira Kalman\n📍Egyptian museum 🇪🇬",
+    alt: "The Egyptian Museum reel",
     date: "January 19, 2022",
     description: "A visit to a museum is a search for beauty , truth , and meaning in our lives Go to museums as often as u can ✨\n— Maira Kalman\n📍Egyptian museum 🇪🇬", 
     category: "clips",
