@@ -27,12 +27,13 @@ const ParticleItem = memo(({ particle }: { particle: Particle }) => (
     initial={{ 
       x: `${particle.startPositionX}vw`, 
       y: `${particle.startPositionY}vh`,
-      opacity: 0.5
+      opacity: 0.9
     }}
     animate={{ 
-      x: `${particle.endX}vw`,
-      y: `${particle.endY}vh`,
-      opacity: [0.5, 1, 0.5],
+      x: [`${particle.startPositionX}vw`, `${particle.endX}vw`, `${particle.startPositionX + 2}vw`],
+      y: [`${particle.startPositionY}vh`, `${particle.endY}vh`, `${particle.startPositionY - 2}vh`],
+      opacity: [0.3, 1, 0.5, 0.8, 0.3], // Twinkling effect
+      rotate: [0, 20, 0, -20, 0], // Slight rotation for realism
     }}
     transition={{
       duration: particle.duration / 1000,
@@ -42,20 +43,21 @@ const ParticleItem = memo(({ particle }: { particle: Particle }) => (
     }}
   >
     <motion.div
-      className="w-full h-full rounded-full shadow-xl"
+      className="w-full h-full rounded-full"
       style={{
         backgroundImage: `radial-gradient(
           ${particle.color}, 
           ${particle.color} 20%, 
           rgba(255, 255, 255, 0) 80%)`,
         mixBlendMode: 'screen',
+        boxShadow: `0px 0px 10px 2px ${particle.color}`, // Glow effect
       }}
       animate={{ 
-        scale: [0.5, 1.8, 0.5],
-        opacity: [1, 0.6, 1]
+        scale: [0.5, 1.8, 0.7, 1.3, 0.5], // Randomized twinkle effect
+        opacity: [1, 0.4, 1, 0.6, 1]
       }}
       transition={{
-        duration: 3,
+        duration: 4, // Slightly longer to make it feel smooth
         delay: particle.scaleDelay / 1000,
         repeat: Infinity,
         ease: 'easeInOut'
@@ -65,6 +67,7 @@ const ParticleItem = memo(({ particle }: { particle: Particle }) => (
 ));
 
 ParticleItem.displayName = 'ParticleItem';
+
 
 export function BackgroundParticles() {
   const [mounted, setMounted] = useState(false);
