@@ -74,6 +74,10 @@ export default function RootLayout({
         <meta name="author" content="Esra Elayashy" />
         <meta name="robots" content="index, follow" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#121212" />
+        <meta name="color-scheme" content="dark" />
+        {/* Add image rendering hint for higher quality */}
+        <meta name="image-rendering" content="high-quality" />
         
         {/* Add preconnect for performance optimization */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -95,6 +99,10 @@ export default function RootLayout({
           as="image"
           type="image/jpeg"
         />
+        
+        {/* Add DNS prefetch for common resources */}
+        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className={inter.className}>
         <ThemeProvider

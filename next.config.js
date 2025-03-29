@@ -5,13 +5,14 @@ const nextConfig = {
   // Image optimization settings
   images: {
     formats: ['image/avif', 'image/webp'], // Enable AVIF and WebP
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 512, 768],
     domains: ['esraelayashy.me'], // Allow optimization for images from this domain
-    minimumCacheTTL: 60 * 60 * 24 * 30, // Cache optimized images for 30 days
-    dangerouslyAllowSVG: true, // Allow SVG optimization (use with caution)
+    minimumCacheTTL: 60, // Cache optimized images for 1 minute
+    dangerouslyAllowSVG: false, // Disallow SVG optimization
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     unoptimized: false, // Ensure images are optimized by Next.js
+    quality: 95, // Increased from default 75 to 95 for higher quality images
   },
   
   // Add efficient caching with HTTP headers

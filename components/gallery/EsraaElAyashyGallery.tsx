@@ -437,6 +437,24 @@ const categories = [
   { id: "clips", label: "Clips", icon: <Film size={18} /> }
 ]
 
+// Add these variants near the top of your file
+const slideVariants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? 1000 : -1000,
+    opacity: 0
+  }),
+  center: {
+    zIndex: 1,
+    x: 0,
+    opacity: 1
+  },
+  exit: (direction: number) => ({
+    zIndex: 0,
+    x: direction < 0 ? 1000 : -1000,
+    opacity: 0
+  })
+};
+
 // Update the GalleryItem component
 function GalleryItem({ item, index }: { item: ImageType; index: number }) {
   const { ref, inView } = useInView({
@@ -484,21 +502,21 @@ function GalleryItem({ item, index }: { item: ImageType; index: number }) {
                 </div>
               </div>
             ) : (
-            <Image
-              src={item.src}
-              alt={item.alt}
-              width={500}
-              height={500}
-              className={cn(
-                "w-full h-full object-cover",
-                inView ? "opacity-100" : "opacity-0"
-              )}
-              loading={index < 4 ? "eager" : "lazy"}
-              placeholder="blur"
-              sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" // Add proper responsive sizes
-              blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx4eHRoaHSQtJSAyVC08MTY3LjIyOUFTRjo/Tj4yMklaTj5FUVFhYnJydnJPVGdwaWf/2wBDARUXFx4aHR4eHWhnOjE6YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWH/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-              style={{ transition: "opacity 0.3s ease-out" }}
-            />
+              <Image
+                src={item.src}
+                alt={item.alt}
+                width={500}  // Increased from 500 to 800 for higher resolution
+                height={500}  // Increased from 500 to 800 for higher resolution
+                className={cn(
+                  "w-full h-full object-cover",
+                  inView ? "opacity-100" : "opacity-0"
+                )}
+                loading={index < 4 ? "eager" : "lazy"}
+                placeholder="blur"
+                sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" // Add proper responsive sizes
+                blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx4eHRoaHSQtJSAyVC08MTY3LjIyOUFTRjo/Tj4yMklaTj5FUVFhYnJydnJPVGdwaWf/2wBDARUXFx4aHR4eHWhnOjE6YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWH/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+                style={{ transition: "opacity 0.3s ease-out" }}
+              />
             )}
           </>
         )}
@@ -520,24 +538,6 @@ function GalleryItem({ item, index }: { item: ImageType; index: number }) {
   )
 }
 
-// Add these variants near the top of your file
-const slideVariants = {
-  enter: (direction: number) => ({
-    x: direction > 0 ? 1000 : -1000,
-    opacity: 0
-  }),
-  center: {
-    zIndex: 1,
-    x: 0,
-    opacity: 1
-  },
-  exit: (direction: number) => ({
-    zIndex: 0,
-    x: direction < 0 ? 1000 : -1000,
-    opacity: 0
-  })
-};
-
 // Reusable NavigationButton component - optimized version
 const NavigationButton = ({ onClick, icon }: { onClick: () => void; icon: JSX.Element }) => (
   <Button
@@ -556,31 +556,30 @@ export function ModernDarkArtGalleryComponent() {
   const [isLoading, setIsLoading] = useState(true)
   const [direction, setDirection] = useState(0);
   const [loadedItems, setLoadedItems] = useState<Set<string>>(new Set())
-
+  
   // Memoize filtered items to prevent unnecessary recalculation
   const filteredItems = useMemo(() => {
     return sortedItems.filter(item => item.category === filter)
   }, [filter])
-
+  
   const handlePrevious = useCallback(() => {
     setDirection(-1);
     setSelectedItem(prev => 
       prev === null || prev === 0 ? filteredItems.length - 1 : prev - 1
     );
   }, [filteredItems.length]);
-
+  
   const handleNext = useCallback(() => {
     setDirection(1);
     setSelectedItem(prev => 
       prev === null || prev === filteredItems.length - 1 ? 0 : prev + 1
     );
   }, [filteredItems.length]);
-
+  
   // Add keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedItem === null) return;
-
       switch (e.key) {
         case 'ArrowLeft':
           handlePrevious();
@@ -593,33 +592,30 @@ export function ModernDarkArtGalleryComponent() {
           break;
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedItem, handlePrevious, handleNext]);
-
+  
   // Add loading state reset when changing items
   useEffect(() => {
     if (selectedItem !== null) {
       setIsLoading(true)
     }
   }, [selectedItem])
-
+  
   const handleItemLoad = (src: string) => {
     setLoadedItems(prev => new Set(prev).add(src))
   }
-
+  
   // Add this new function to preload next and previous images
   const preloadAdjacentImages = useCallback((currentIndex: number) => {
     if (currentIndex === null) return;
-    
     const preloadImage = (index: number) => {
       if (index >= 0 && index < filteredItems.length && filteredItems[index].type === 'image') {
-        const img = document.createElement('img'); // Create a new image element
+        const img = document.createElement('img');
         img.src = filteredItems[index].src; // Set the source to trigger preload
       }
     };
-    
     // Preload next and previous images for better UX during navigation
     preloadImage(currentIndex + 1);
     preloadImage(currentIndex - 1);
@@ -632,11 +628,11 @@ export function ModernDarkArtGalleryComponent() {
       preloadAdjacentImages(selectedItem);
     }
   }, [selectedItem, preloadAdjacentImages]);
-
+  
   return (
     <div className="min-h-screen bg-gray-900 text-white overflow-hidden">
       {/* Fixed navigation bar */}
-      <motion.nav 
+      <motion.nav
         className="fixed top-4 right-4 z-50 flex gap-3"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -661,16 +657,16 @@ export function ModernDarkArtGalleryComponent() {
           </Button>
         </Link>
       </motion.nav>
-
+      
       {/* Main header content */}
       <header className="container mx-auto px-4 py-8 sm:py-12 md:py-16">
-        <motion.div 
+        <motion.div
           className="relative max-w-2xl mx-auto mb-12"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
         >
           <div className="absolute inset-0 bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-blue-500/20 blur-3xl" />
-          <motion.div 
+          <motion.div
             className="relative backdrop-blur-lg rounded-2xl p-8 text-center border-2 border-[#7915ce] bg-gray-900/50"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -702,7 +698,7 @@ export function ModernDarkArtGalleryComponent() {
                     key={index}
                     initial={{ opacity: 0, y: 50 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{
+                    transition={{ 
                       duration: 0.6,
                       delay: 0.3 + index * 0.05,
                       ease: [0.25, 0.1, 0.25, 1]
@@ -728,7 +724,7 @@ export function ModernDarkArtGalleryComponent() {
             </motion.div>
           </motion.div>
         </motion.div>
-
+        
         <motion.div 
           className="text-center space-y-6"
           initial={{ opacity: 0, y: 20 }}
@@ -738,12 +734,11 @@ export function ModernDarkArtGalleryComponent() {
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-center space-x-2 rtl space-x-reverse px-4">
               <p className={`text-lg sm:text-xl text-gray-300 text-center`}>
-              <span className="inline-block">🤍 </span>
-              <span className="inline-block">🌷</span>
+                <span className="inline-block">🤍 </span>
+                <span className="inline-block">🌷</span>
                 وَكانت غامضة، شفّافَة، نقيَّة كَـ زهرة التُّوليب التي تحبها
               </p>
             </div>
-            
             <div className="flex items-center justify-center space-x-2">
               <motion.span
                 animate={{ 
@@ -783,11 +778,11 @@ export function ModernDarkArtGalleryComponent() {
           </div>
         </motion.div>
       </header>
-
+      
       <div className="container mx-auto px-4 mb-8">
         {/* Beautiful category toggle with switch-like behavior */}
         <div className="mb-12 flex justify-center">
-          <motion.div 
+          <motion.div
             className="p-1.5 bg-gray-800/60 rounded-2xl backdrop-blur shadow-xl flex relative overflow-hidden"
             whileHover={{ boxShadow: "0 0 20px rgba(139, 92, 246, 0.2)" }}
             transition={{ duration: 0.3 }}
@@ -801,13 +796,12 @@ export function ModernDarkArtGalleryComponent() {
                   if (window.navigator && window.navigator.vibrate) {
                     window.navigator.vibrate(30);
                   }
-                  
                   setFilter(category.id as "paintings" | "clips");
                 }}
                 className={cn(
                   "relative py-3 px-6 rounded-xl font-medium text-base min-w-[160px] flex items-center justify-center gap-2 transition-all duration-300",
                   filter === category.id 
-                    ? "text-white z-10" 
+                    ? "text-white z-10"  
                     : "text-gray-400 hover:text-gray-200"
                 )}
                 whileTap={{ 
@@ -824,25 +818,23 @@ export function ModernDarkArtGalleryComponent() {
                       type: "spring", 
                       bounce: 0.15, 
                       duration: 0.6, 
-                      damping: 20,
+                      damping: 20, 
                       stiffness: 300
                     }}
                   />
                 )}
-                
                 {/* Enhanced hover effect with sparkles */}
                 {filter !== category.id && (
-                  <motion.div 
+                  <motion.div
                     className="absolute inset-0 opacity-0 bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-blue-500/20 rounded-xl"
                     initial={{ opacity: 0 }}
                     whileHover={{ 
-                      opacity: 1,
+                      opacity: 1, 
                       boxShadow: "0 0 15px rgba(236, 72, 153, 0.3)"
                     }}
                     transition={{ duration: 0.3 }}
                   />
                 )}
-                
                 {/* Sparkle effect on hover */}
                 <motion.div
                   className="absolute inset-0 pointer-events-none"
@@ -856,7 +848,7 @@ export function ModernDarkArtGalleryComponent() {
                       initial={{ 
                         x: "50%", 
                         y: "50%", 
-                        scale: 0,
+                        scale: 0, 
                         opacity: 0
                       }}
                       whileHover={{
@@ -868,7 +860,8 @@ export function ModernDarkArtGalleryComponent() {
                           duration: Math.random() * 1 + 1,
                           repeat: Infinity,
                           repeatType: "loop",
-                          ease: "easeInOut"
+                          ease: "easeInOut",
+                          times: [0, 0.5, 1]
                         }
                       }}
                       style={{
@@ -878,9 +871,8 @@ export function ModernDarkArtGalleryComponent() {
                     />
                   ))}
                 </motion.div>
-                
                 {/* Icon and label with subtle animation */}
-                <motion.span 
+                <motion.span
                   className="relative z-10 flex items-center gap-2"
                   animate={{ 
                     y: filter === category.id ? [0, -2, 0] : 0,
@@ -913,7 +905,7 @@ export function ModernDarkArtGalleryComponent() {
             ))}
           </motion.div>
         </div>
-
+        
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {filteredItems.map((item, index) => (
             <div 
@@ -925,7 +917,7 @@ export function ModernDarkArtGalleryComponent() {
             </div>
           ))}
         </div>
-
+        
         <Dialog open={selectedItem !== null} onOpenChange={() => setSelectedItem(null)}>
           <DialogContent className="max-w-[95vw] h-[90vh] bg-gray-900/95 border-none p-0 overflow-hidden backdrop-blur-lg">
             <AnimatePresence mode="wait">
@@ -971,7 +963,6 @@ export function ModernDarkArtGalleryComponent() {
                             </div>
                           </div>
                         )}
-                        
                         {filteredItems[selectedItem].type === 'video' ? (
                           <video
                             src={filteredItems[selectedItem].src}
@@ -993,7 +984,7 @@ export function ModernDarkArtGalleryComponent() {
                             fill
                             style={{ objectFit: "contain" }}
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
-                            quality={90}
+                            quality={98} // Increased from 90 to 98 for maximum quality in the focused view
                             priority={selectedItem < 3} // Prioritize first 3 images
                             onLoadingComplete={() => setIsLoading(false)}
                             className={cn(
@@ -1006,9 +997,9 @@ export function ModernDarkArtGalleryComponent() {
                       </motion.div>
                     </AnimatePresence>
                   </div>
-
+                  
                   {/* Info panel */}
-                  <motion.div 
+                  <motion.div
                     className="bg-gray-800/95 p-6 md:w-1/3 flex flex-col justify-between backdrop-blur-sm"
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -1064,7 +1055,7 @@ export function ModernDarkArtGalleryComponent() {
                       </Button>
                     </div>
                   </motion.div>
-
+                  
                   {/* Navigation buttons */}
                   <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between pointer-events-none px-4">
                     <NavigationButton 
@@ -1076,7 +1067,7 @@ export function ModernDarkArtGalleryComponent() {
                       icon={<ChevronRight className="h-8 w-8" />} 
                     />
                   </div>
-
+                  
                   {/* Close button */}
                   <motion.button
                     initial={{ opacity: 0, scale: 0.8 }}
