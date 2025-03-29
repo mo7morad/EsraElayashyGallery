@@ -12,7 +12,6 @@ const nextConfig = {
     dangerouslyAllowSVG: false, // Disallow SVG optimization
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     unoptimized: false, // Ensure images are optimized by Next.js
-    quality: 95, // Increased from default 75 to 95 for higher quality images
   },
   
   // Add efficient caching with HTTP headers
