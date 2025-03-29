@@ -30,10 +30,9 @@ const ParticleItem = memo(({ particle }: { particle: Particle }) => (
       opacity: 0.9
     }}
     animate={{ 
-      x: [`${particle.startPositionX}vw`, `${particle.endX}vw`, `${particle.startPositionX + 2}vw`],
-      y: [`${particle.startPositionY}vh`, `${particle.endY}vh`, `${particle.startPositionY - 2}vh`],
+      x: `${particle.endX}vw`,
+      y: `${particle.endY}vh`,
       opacity: [0.3, 1, 0.5, 0.8, 0.3], // Twinkling effect
-      rotate: [0, 20, 0, -20, 0], // Slight rotation for realism
     }}
     transition={{
       duration: particle.duration / 1000,
@@ -43,7 +42,7 @@ const ParticleItem = memo(({ particle }: { particle: Particle }) => (
     }}
   >
     <motion.div
-      className="w-full h-full rounded-full"
+      className="w-full h-full rounded-full shadow-xl"
       style={{
         backgroundImage: `radial-gradient(
           ${particle.color}, 
@@ -57,7 +56,7 @@ const ParticleItem = memo(({ particle }: { particle: Particle }) => (
         opacity: [1, 0.4, 1, 0.6, 1]
       }}
       transition={{
-        duration: 4, // Slightly longer to make it feel smooth
+        duration: 4,
         delay: particle.scaleDelay / 1000,
         repeat: Infinity,
         ease: 'easeInOut'
@@ -67,7 +66,6 @@ const ParticleItem = memo(({ particle }: { particle: Particle }) => (
 ));
 
 ParticleItem.displayName = 'ParticleItem';
-
 
 export function BackgroundParticles() {
   const [mounted, setMounted] = useState(false);
