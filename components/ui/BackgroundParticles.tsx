@@ -88,12 +88,12 @@ export function BackgroundParticles() {
         id: i,
         size,
         startPositionX: Math.random() * 100,
-        startPositionY: Math.random() * 10 + 100,
+        startPositionY: Math.random() * 10 + 95,
         endX: Math.random() * 100,
         endY: -(Math.random() * 20),
         duration: 35000 + Math.random() * 5000,
-        delay: Math.random() * 30000,
-        scaleDelay: Math.random() * 3000,
+        delay: Math.random() * 15000,
+        scaleDelay: Math.random() * 2500,
         color: colors[Math.floor(Math.random() * colors.length)],
       };
     });
