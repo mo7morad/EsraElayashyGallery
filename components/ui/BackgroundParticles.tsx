@@ -3,25 +3,16 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 
-// Constants - increased count for more immersive effect
-const FIREFLY_COUNT = 25;
-
-// Available color themes for the fireflies
-const GLOW_COLORS = [
-  { primary: '#E3F2FD', glow: '#42A5F5' }, // Soft blue
-  { primary: '#F3E5F5', glow: '#AB47BC' }, // Elegant purple
-  { primary: '#FFF8E1', glow: '#FFB300' }, // Warm amber
-  { primary: '#E0F7FA', glow: '#00ACC1' }, // Teal accent
-  { primary: '#E8F5E9', glow: '#66BB6A' }, // Subtle green
-];
-
-// Helper functions for random values
-const randomBetween = (min: number, max: number) => Math.random() * (max - min) + min;
-const randomSteps = () => Math.floor(Math.random() * 12) + 16;
+// Constants
+const FIREFLY_COUNT = 30; // Number of fireflies to create
 
 interface FireflyProps {
   index: number;
 }
+
+// Helper functions for random values
+const randomBetween = (min: number, max: number) => Math.random() * (max - min) + min;
+const randomSteps = () => Math.floor(Math.random() * 12) + 16;
 
 interface Position {
   x: string;
@@ -31,32 +22,21 @@ interface Position {
 
 // Component for a single firefly
 const Firefly = ({ index }: FireflyProps) => {
-  // Select color theme based on index
-  const colorTheme = GLOW_COLORS[index % GLOW_COLORS.length];
-  
-  // Use index to create variations between fireflies
-  const baseRotationSpeed = 8 + (index % 5); 
+  const baseRotationSpeed = 8 + (index % 5); // 8-12 seconds
   const rotationSpeed = randomBetween(baseRotationSpeed, baseRotationSpeed + 10);
   const flashDuration = randomBetween(5, 11) + (index * 0.3);
-  const flashDelay = randomBetween(0.5, 8.5) - (index * 0.1) % 5;
+  const flashDelay = (randomBetween(0.5, 8.5) - (index * 0.1)) % 5;
+  const moveDuration = randomBetween(150, 250) + (index * 5);
   
-  // Slow down the movement speed by increasing duration
-  const moveDuration = randomBetween(250, 400) + (index * 10);
-  
-  // Vary firefly size slightly
-  const baseSize = 0.4 + (index % 3) * 0.08; // Between 0.4vw and 0.56vw
-  
-  // Generate positions with completely random distribution across the screen
   const generatePositions = (): Position[] => {
     const positions: Position[] = [];
     const steps = randomSteps();
     
     for (let i = 0; i <= steps; i++) {
-      // Use full random positions across the entire viewport
       positions.push({
-        x: `${randomBetween(-90, 90)}vw`, // Use full viewport width
-        y: `${randomBetween(-90, 90)}vh`, // Use full viewport height
-        scale: randomBetween(0.3, 1.2)
+        x: `${randomBetween(-50, 50)}vw`,
+        y: `${randomBetween(-50, 50)}vh`,
+        scale: randomBetween(0.25, 1)
       });
     }
     
@@ -65,10 +45,6 @@ const Firefly = ({ index }: FireflyProps) => {
 
   const positions = generatePositions();
   
-  // Initial position should also be random
-  const initialX = `${randomBetween(-90, 90)}vw`;
-  const initialY = `${randomBetween(-90, 90)}vh`;
-  
   return (
     <motion.div
       className="firefly"
@@ -76,13 +52,12 @@ const Firefly = ({ index }: FireflyProps) => {
         position: 'fixed',
         left: '50%',
         top: '50%',
-        width: `${baseSize}vw`,
-        height: `${baseSize}vw`,
-        margin: `-${baseSize/2}vw 0 0 0`,
+        width: '0.4vw',
+        height: '0.4vw',
+        margin: '-0.2vw 0 0 9.8vw',
         pointerEvents: 'none',
-        zIndex: 0,
       }}
-      initial={{ x: initialX, y: initialY }}
+      initial={{ x: "0vw", y: "0vh" }}
       animate={{
         x: positions.map(pos => pos.x),
         y: positions.map(pos => pos.y),
@@ -90,21 +65,21 @@ const Firefly = ({ index }: FireflyProps) => {
       }}
       transition={{
         duration: moveDuration,
-        ease: "easeInOut",
+        ease: "linear",
         repeat: Infinity,
         repeatType: "mirror",
         times: positions.map((_, i) => i / (positions.length - 1))
       }}
     >
-      {/* Shadow element */}
+      {/* Shadow effect to create the soft glow */}
       <motion.div
         style={{
           position: 'absolute',
           width: '100%',
           height: '100%',
           borderRadius: '50%',
-          background: 'black',
-          opacity: 0.3,
+          background: 'transparent',
+          opacity: 0.4,
           transformOrigin: '-10vw'
         }}
         animate={{ rotate: 360 }}
@@ -115,25 +90,25 @@ const Firefly = ({ index }: FireflyProps) => {
         }}
       />
       
-      {/* Glow element */}
+      {/* Glowing firefly effect */}
       <motion.div
         style={{
           position: 'absolute',
           width: '100%',
           height: '100%',
           borderRadius: '50%',
-          background: colorTheme.primary,
+          background: 'transparent',
           transformOrigin: '-10vw'
         }}
         animate={{
           rotate: 360,
-          opacity: [0, 0.8, 0],
+          opacity: [0, 1, 0],
+          background: 'transparent',
           boxShadow: [
-            `0 0 0vw 0vw ${colorTheme.glow}`,
-            `0 0 2vw 0.5vw ${colorTheme.glow}`,
-            `0 0 0vw 0vw ${colorTheme.glow}`
-          ],
-          scale: [0.8, 1, 0.8] // Subtle pulsing effect
+            '0 0 0vw 0vw rgba(92, 225, 230, 0.6)',
+            '0 0 3vw 0.6vw rgba(92, 225, 230, 0.8)',
+            '0 0 0vw 0vw rgba(92, 225, 230, 0.6)'
+          ]
         }}
         transition={{
           rotate: {
@@ -150,16 +125,10 @@ const Firefly = ({ index }: FireflyProps) => {
           },
           boxShadow: {
             duration: flashDuration,
-            ease: "easeInOut", 
+            ease: "easeInOut",
             repeat: Infinity,
             times: [0, 0.05, 1],
             delay: flashDelay
-          },
-          scale: {
-            duration: flashDuration / 2,
-            ease: "easeInOut",
-            repeat: Infinity,
-            repeatType: "reverse"
           }
         }}
       />
@@ -172,9 +141,6 @@ export function BackgroundParticles() {
   
   useEffect(() => {
     setMounted(true);
-    return () => {
-      // Cleanup if needed
-    };
   }, []);
   
   if (!mounted) return null;
