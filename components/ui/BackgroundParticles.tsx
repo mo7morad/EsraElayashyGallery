@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { motion } from 'framer-motion'
 
 interface ParticleGroup {
@@ -10,7 +10,6 @@ interface ParticleGroup {
   duration: number;
   extraParticles?: number;
   extraSize?: number;
-  color?: string;
 }
 
 // Constants
@@ -22,134 +21,43 @@ const ANIMATION_TIMES = {
   time4: 200
 };
 
-// Mobile constants (faster animations, fewer particles)
-const MOBILE_ANIMATION_TIMES = {
-  time1: 45,
-  time2: 90,
-  time3: 135,
-  time4: 150
-};
-
 // Limit shadow count for better performance
 const MAX_SHADOWS_PER_GROUP = 500;
-const MOBILE_MAX_SHADOWS = 250;
 
 export function BackgroundParticles() {
   const [mounted, setMounted] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const shadowsRef = useRef<Record<string, string>>({});
   
-  // Move all particle generation logic to a useMemo hook
-  const { particleGroups, generateParticleShadows } = useMemo(() => {
-    // Helper function to generate random particle shadows with a limit
-    const generateShadows = (count: number, colors: string[] = ['#fff']): string => {
-      const maxShadows = isMobile ? MOBILE_MAX_SHADOWS : MAX_SHADOWS_PER_GROUP;
-      const actualCount = Math.min(count, maxShadows);
-      let shadows = '0px 0px ' + colors[0];
-      
-      for (let i = 0; i < actualCount; i++) {
-        const x = Math.floor(Math.random() * SPACING);
-        const y = Math.floor(Math.random() * SPACING);
-        const color = colors[Math.floor(Math.random() * colors.length)];
-        shadows += `, ${x}px ${y}px ${color}`;
-      }
-      
-      return shadows;
-    };
+  // Function to generate random particle shadows with a limit
+  const generateParticleShadows = (count: number): string => {
+    const actualCount = Math.min(count, MAX_SHADOWS_PER_GROUP);
+    let shadows = '0px 0px #fff';
     
-    // Add subtle color variations
-    const whiteShades = ['#fff', '#f8f8ff', '#fafafa', '#f0f8ff'];
-    const blueShades = ['#e6f0ff', '#cce0ff', '#b3d1ff', '#99c2ff'];
-    const pinkShades = ['#ffe6f2', '#ffcce6', '#ffb3d9', '#ff99cc'];
-    const allColors = [...whiteShades, ...blueShades, ...pinkShades];
+    for (let i = 0; i < actualCount; i++) {
+      const x = Math.floor(Math.random() * SPACING);
+      const y = Math.floor(Math.random() * SPACING);
+      shadows += `, ${x}px ${y}px #fff`;
+    }
     
-    // Calculate particle groups - only once at component mount
-    const mobileFactor = isMobile ? 0.6 : 1;
-    const times = isMobile ? MOBILE_ANIMATION_TIMES : ANIMATION_TIMES;
-    
-    const groups: ParticleGroup[] = [
-      { 
-        id: 'particle-1', 
-        count: Math.floor(500 * mobileFactor), 
-        size: 2, 
-        duration: times.time1, 
-        extraParticles: Math.floor(400 * mobileFactor), 
-        extraSize: 2,
-        color: whiteShades.join(',')
-      },
-      { 
-        id: 'particle-2', 
-        count: Math.floor(400 * mobileFactor), 
-        size: 2, 
-        duration: times.time2, 
-        extraParticles: Math.floor(300 * mobileFactor), 
-        extraSize: 3,
-        color: blueShades.join(',')
-      },
-      { 
-        id: 'particle-3', 
-        count: Math.floor(450 * mobileFactor), 
-        size: 3, 
-        duration: times.time3, 
-        extraParticles: Math.floor(500 * mobileFactor), 
-        extraSize: 3,
-        color: pinkShades.join(',')
-      },
-      { 
-        id: 'particle-4', 
-        count: Math.floor(500 * mobileFactor), 
-        size: 1, 
-        duration: times.time4, 
-        extraParticles: Math.floor(350 * mobileFactor), 
-        extraSize: 1,
-        color: allColors.join(',')
-      },
-      { 
-        id: 'particle-special', 
-        count: Math.floor(50 * mobileFactor), 
-        size: 4, 
-        duration: times.time1 * 1.5, 
-        extraParticles: Math.floor(25 * mobileFactor), 
-        extraSize: 6,
-        color: '#fff'
-      }
-    ];
-    
-    return { particleGroups: groups, generateParticleShadows: generateShadows };
-  }, [isMobile]);
+    return shadows;
+  };
   
-  // Check if device is mobile - this is a separate effect to avoid hooks rule violations
+  // Define our particle groups
+  const particleGroups: ParticleGroup[] = [
+    { id: 'particle-1', count: 450, size: 2, duration: ANIMATION_TIMES.time1, extraParticles: 400, extraSize: 2 },
+    { id: 'particle-2', count: 350, size: 2, duration: ANIMATION_TIMES.time2, extraParticles: 300, extraSize: 3 },
+    { id: 'particle-3', count: 400, size: 3, duration: ANIMATION_TIMES.time3, extraParticles: 500, extraSize: 3 },
+    { id: 'particle-4', count: 450, size: 1, duration: ANIMATION_TIMES.time4, extraParticles: 350, extraSize: 1 }
+  ];
+  
   useEffect(() => {
-    // Safe check for window object
-    if (typeof window === 'undefined') return;
+    setMounted(true);
     
-    const checkIfMobile = () => {
-      const isMobileDevice = window.matchMedia('(max-width: 768px)').matches || 
-                            window.matchMedia('(hover: none) and (pointer: coarse)').matches || 
-                            'ontouchstart' in window;
-      setIsMobile(isMobileDevice);
-    };
-    
-    checkIfMobile();
-    
-    // Handle resize events
-    window.addEventListener('resize', checkIfMobile);
-    return () => window.removeEventListener('resize', checkIfMobile);
-  }, []);
-  
-  // Handle style injection - separate from other effects
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    
-    const styleElements: HTMLStyleElement[] = [];
-    
-    // Generate all the particle shadows once and inject them
+    // Generate all the particle shadows once
     particleGroups.forEach(group => {
-      // Get colors array from color string
-      const colors = (group.color || '#fff').split(',');
-      
       // Create shadow strings and store in style elements
-      const mainShadow = generateParticleShadows(group.count, colors);
-      const afterShadow = generateParticleShadows(group.extraParticles || 0, colors);
+      const mainShadow = generateParticleShadows(group.count);
+      const afterShadow = generateParticleShadows(group.extraParticles || 0);
       
       // Create and append style elements for each particle group
       const styleElement = document.createElement('style');
@@ -160,38 +68,26 @@ export function BackgroundParticles() {
         .${group.id}-after {
           box-shadow: ${afterShadow};
         }
-        
-        /* Add glow effect for special particles */
-        ${group.id === 'particle-special' ? `
-          .${group.id}, .${group.id}-after {
-            filter: blur(0.8px);
-          }
-        ` : ''}
       `;
       document.head.appendChild(styleElement);
-      styleElements.push(styleElement);
+      
+      // Store reference to remove on unmount
+      shadowsRef.current[group.id] = styleElement.textContent;
     });
     
     // Cleanup styles when component unmounts
     return () => {
-      styleElements.forEach(element => {
-        if (element.parentNode) {
-          element.parentNode.removeChild(element);
-        }
+      const styles = document.querySelectorAll('style');
+      styles.forEach(style => {
+        particleGroups.forEach(group => {
+          if (style.textContent?.includes(group.id)) {
+            style.remove();
+          }
+        });
       });
     };
-  }, [particleGroups, generateParticleShadows]);
-  
-  // Component mounted state handling - must be a separate effect
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
   }, []);
   
-  // Important: Prevent rendering anything during SSR
-  if (typeof window === 'undefined') return null;
-  
-  // Don't render until client-side mounting is complete
   if (!mounted) return null;
 
   return (
