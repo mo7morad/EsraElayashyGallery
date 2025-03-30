@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef, useCallback } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
 
 interface ParticleGroup {
@@ -37,53 +37,36 @@ const MOBILE_MAX_SHADOWS = 250;
 export function BackgroundParticles() {
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const shadowsRef = useRef<Record<string, string>>({});
   
-  // Function to generate random particle shadows with a limit
-  const generateParticleShadows = useCallback((count: number, colors: string[] = ['#fff']): string => {
-    const maxShadows = isMobile ? MOBILE_MAX_SHADOWS : MAX_SHADOWS_PER_GROUP;
-    const actualCount = Math.min(count, maxShadows);
-    let shadows = '0px 0px ' + colors[0];
-    
-    for (let i = 0; i < actualCount; i++) {
-      const x = Math.floor(Math.random() * SPACING);
-      const y = Math.floor(Math.random() * SPACING);
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      shadows += `, ${x}px ${y}px ${color}`;
-    }
-    
-    return shadows;
-  }, [isMobile]);
-  
-  // Check if the device is mobile
-  const checkIfMobile = useCallback(() => {
-    if (typeof window !== 'undefined') {
-      const isMobileDevice = window.matchMedia('(max-width: 768px)').matches || 
-                          window.matchMedia('(hover: none) and (pointer: coarse)').matches || 
-                          'ontouchstart' in window;
-      setIsMobile(isMobileDevice);
-      return isMobileDevice;
-    }
-    return false;
-  }, []);
-
-  // Get appropriate particle configurations based on device
-  const getParticleGroups = useCallback((): ParticleGroup[] => {
-    const isDeviceMobile = checkIfMobile();
-    const times = isDeviceMobile ? MOBILE_ANIMATION_TIMES : ANIMATION_TIMES;
-    
-    // Particle count reduction for mobile
-    const mobileFactor = isDeviceMobile ? 0.6 : 1;
+  // Move all particle generation logic to a useMemo hook
+  const { particleGroups, generateParticleShadows } = useMemo(() => {
+    // Helper function to generate random particle shadows with a limit
+    const generateShadows = (count: number, colors: string[] = ['#fff']): string => {
+      const maxShadows = isMobile ? MOBILE_MAX_SHADOWS : MAX_SHADOWS_PER_GROUP;
+      const actualCount = Math.min(count, maxShadows);
+      let shadows = '0px 0px ' + colors[0];
+      
+      for (let i = 0; i < actualCount; i++) {
+        const x = Math.floor(Math.random() * SPACING);
+        const y = Math.floor(Math.random() * SPACING);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        shadows += `, ${x}px ${y}px ${color}`;
+      }
+      
+      return shadows;
+    };
     
     // Add subtle color variations
     const whiteShades = ['#fff', '#f8f8ff', '#fafafa', '#f0f8ff'];
     const blueShades = ['#e6f0ff', '#cce0ff', '#b3d1ff', '#99c2ff'];
     const pinkShades = ['#ffe6f2', '#ffcce6', '#ffb3d9', '#ff99cc'];
-    
-    // Use all color types for a subtle cosmic effect
     const allColors = [...whiteShades, ...blueShades, ...pinkShades];
     
-    return [
+    // Calculate particle groups - only once at component mount
+    const mobileFactor = isMobile ? 0.6 : 1;
+    const times = isMobile ? MOBILE_ANIMATION_TIMES : ANIMATION_TIMES;
+    
+    const groups: ParticleGroup[] = [
       { 
         id: 'particle-1', 
         count: Math.floor(500 * mobileFactor), 
@@ -120,7 +103,6 @@ export function BackgroundParticles() {
         extraSize: 1,
         color: allColors.join(',')
       },
-      // Special larger, slower particles for visual interest
       { 
         id: 'particle-special', 
         count: Math.floor(50 * mobileFactor), 
@@ -131,13 +113,36 @@ export function BackgroundParticles() {
         color: '#fff'
       }
     ];
-  }, [checkIfMobile]);
-  
-  useEffect(() => {
-    setMounted(true);
-    const particleGroups: ParticleGroup[] = getParticleGroups();
     
-    // Generate all the particle shadows once
+    return { particleGroups: groups, generateParticleShadows: generateShadows };
+  }, [isMobile]);
+  
+  // Check if device is mobile - this is a separate effect to avoid hooks rule violations
+  useEffect(() => {
+    // Safe check for window object
+    if (typeof window === 'undefined') return;
+    
+    const checkIfMobile = () => {
+      const isMobileDevice = window.matchMedia('(max-width: 768px)').matches || 
+                            window.matchMedia('(hover: none) and (pointer: coarse)').matches || 
+                            'ontouchstart' in window;
+      setIsMobile(isMobileDevice);
+    };
+    
+    checkIfMobile();
+    
+    // Handle resize events
+    window.addEventListener('resize', checkIfMobile);
+    return () => window.removeEventListener('resize', checkIfMobile);
+  }, []);
+  
+  // Handle style injection - separate from other effects
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    
+    const styleElements: HTMLStyleElement[] = [];
+    
+    // Generate all the particle shadows once and inject them
     particleGroups.forEach(group => {
       // Get colors array from color string
       const colors = (group.color || '#fff').split(',');
@@ -164,38 +169,30 @@ export function BackgroundParticles() {
         ` : ''}
       `;
       document.head.appendChild(styleElement);
-      
-      // Store reference to remove on unmount
-      shadowsRef.current[group.id] = styleElement.textContent;
+      styleElements.push(styleElement);
     });
-    
-    // Handle resize events to optimize for orientation changes
-    const handleResize = () => {
-      // Just update the isMobile state - we don't regenerate particles
-      // to avoid performance issues, but future renders will use the correct setup
-      checkIfMobile();
-    };
-    
-    window.addEventListener('resize', handleResize);
     
     // Cleanup styles when component unmounts
     return () => {
-      const styles = document.querySelectorAll('style');
-      styles.forEach(style => {
-        particleGroups.forEach(group => {
-          if (style.textContent?.includes(group.id)) {
-            style.remove();
-          }
-        });
+      styleElements.forEach(element => {
+        if (element.parentNode) {
+          element.parentNode.removeChild(element);
+        }
       });
-      window.removeEventListener('resize', handleResize);
     };
-  }, [generateParticleShadows, getParticleGroups, checkIfMobile]);
+  }, [particleGroups, generateParticleShadows]);
   
+  // Component mounted state handling - must be a separate effect
+  useEffect(() => {
+    setMounted(true);
+    return () => setMounted(false);
+  }, []);
+  
+  // Important: Prevent rendering anything during SSR
+  if (typeof window === 'undefined') return null;
+  
+  // Don't render until client-side mounting is complete
   if (!mounted) return null;
-
-  // Get current particle groups based on device type
-  const particleGroups: ParticleGroup[] = getParticleGroups();
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
