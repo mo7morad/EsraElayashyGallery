@@ -1,112 +1,142 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { motion } from 'framer-motion'
 
-interface Particle {
-  id: number
-  size: number
-  startPositionX: number
-  startPositionY: number
-  duration: number
-  delay: number
-  scaleDelay: number
+interface ParticleGroup {
+  id: string;
+  count: number;
+  size: number;
+  duration: number;
+  extraParticles?: number;
+  extraSize?: number;
 }
 
-export function BackgroundParticles() {
-  const [particles, setParticles] = useState<Particle[]>([])
-  const [mounted, setMounted] = useState(false)
+// Constants
+const SPACING = 2560;
+const ANIMATION_TIMES = {
+  time1: 60,
+  time2: 120,
+  time3: 180, 
+  time4: 200
+};
 
-  useEffect(() => {
-    setMounted(true)
+// Limit shadow count for better performance
+const MAX_SHADOWS_PER_GROUP = 500;
+
+export function BackgroundParticles() {
+  const [mounted, setMounted] = useState(false);
+  const shadowsRef = useRef<Record<string, string>>({});
+  
+  // Function to generate random particle shadows with a limit
+  const generateParticleShadows = (count: number): string => {
+    const actualCount = Math.min(count, MAX_SHADOWS_PER_GROUP);
+    let shadows = '0px 0px #fff';
     
-    // Responsive particle count based on screen width
-    const getParticleCount = () => {
-      if (typeof window !== 'undefined') {
-        const width = window.innerWidth;
-        if (width < 640) return 55; // Mobile
-        if (width < 1024) return 90; // Tablet
-        return 90; // Desktop
-      }
-      return 70; // Default fallback
-    };
-    
-    // Generate particles on mount
-    const particleCount = getParticleCount()
-    const newParticles: Particle[] = []
-    
-    for (let i = 0; i < particleCount; i++) {
-      const size = Math.random() * 8 + 2 // between 2 and 10
-      const startPositionX = Math.random() * 100 // 0-100vw
-      const startPositionY = Math.random() * 10 + 95 // 100-110vh (below screen)
-      const duration = 28000 + Math.random() * 12000
-      const delay = Math.random() * 30000 // 0-30s
-      const scaleDelay = Math.random() * 4000 // 0-4s
-      
-      newParticles.push({
-        id: i,
-        size,
-        startPositionX,
-        startPositionY,
-        duration,
-        delay,
-        scaleDelay
-      })
+    for (let i = 0; i < actualCount; i++) {
+      const x = Math.floor(Math.random() * SPACING);
+      const y = Math.floor(Math.random() * SPACING);
+      shadows += `, ${x}px ${y}px #fff`;
     }
     
-    setParticles(newParticles)
-  }, [])
+    return shadows;
+  };
   
-  if (!mounted) return null
+  // Define our particle groups
+  const particleGroups: ParticleGroup[] = [
+    { id: 'particle-1', count: 500, size: 2, duration: ANIMATION_TIMES.time1, extraParticles: 400, extraSize: 2 },
+    { id: 'particle-2', count: 400, size: 2, duration: ANIMATION_TIMES.time2, extraParticles: 300, extraSize: 3 },
+    { id: 'particle-3', count: 450, size: 3, duration: ANIMATION_TIMES.time3, extraParticles: 500, extraSize: 3 },
+    { id: 'particle-4', count: 500, size: 1, duration: ANIMATION_TIMES.time4, extraParticles: 350, extraSize: 1 }
+  ];
+  
+  useEffect(() => {
+    setMounted(true);
+    
+    // Generate all the particle shadows once
+    particleGroups.forEach(group => {
+      // Create shadow strings and store in style elements
+      const mainShadow = generateParticleShadows(group.count);
+      const afterShadow = generateParticleShadows(group.extraParticles || 0);
+      
+      // Create and append style elements for each particle group
+      const styleElement = document.createElement('style');
+      styleElement.textContent = `
+        .${group.id} {
+          box-shadow: ${mainShadow};
+        }
+        .${group.id}-after {
+          box-shadow: ${afterShadow};
+        }
+      `;
+      document.head.appendChild(styleElement);
+      
+      // Store reference to remove on unmount
+      shadowsRef.current[group.id] = styleElement.textContent;
+    });
+    
+    // Cleanup styles when component unmounts
+    return () => {
+      const styles = document.querySelectorAll('style');
+      styles.forEach(style => {
+        particleGroups.forEach(group => {
+          if (style.textContent?.includes(group.id)) {
+            style.remove();
+          }
+        });
+      });
+    };
+  }, []);
+  
+  if (!mounted) return null;
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {particles.map((particle) => (
-        <motion.div
-          key={particle.id}
-          className="absolute"
-          style={{
-            width: `${particle.size}px`,
-            height: `${particle.size}px`,
-            transform: `translateY(-10vh)`,
-          }}
-          initial={{ 
-            x: `${particle.startPositionX}vw`, 
-            y: `${particle.startPositionY}vh` 
-          }}
-          animate={{ 
-            x: `${Math.random() * 100}vw`,
-            y: `-${particle.startPositionY + Math.random() * 30}vh` 
-          }}
-          transition={{
-            duration: particle.duration / 1000,
-            delay: particle.delay / 1000,
-            ease: "linear",
-            repeat: Infinity,
-          }}
-        >
-          <motion.div
-            className="w-full h-full rounded-full"
-            style={{
-              backgroundImage: `radial-gradient(
-                hsl(180, 100%, 80%), 
-                hsl(180, 100%, 80%) 10%, 
-                hsla(180, 100%, 80%, 0) 56%)`,
-              mixBlendMode: "screen",
-            }}
-            animate={{ 
-              scale: [0.4, 2.2, 0.4],
-              opacity: [1, 0.7, 1]
-            }}
-            transition={{
-              duration: 2,
-              delay: particle.scaleDelay / 1000,
-              repeat: Infinity,
-              ease: "linear"
-            }}
-          />
-        </motion.div>
-      ))}
+      <div className="animation-wrapper">
+        {particleGroups.map(group => (
+          <div key={group.id} className="particle-container">
+            <motion.div
+              className={`particle ${group.id}`}
+              style={{
+                height: `${group.size}px`,
+                width: `${group.size}px`,
+                background: 'transparent',
+                borderRadius: '50%',
+                position: 'absolute'
+              }}
+              animate={{
+                y: [`0px`, `-${SPACING}px`]
+              }}
+              transition={{
+                duration: group.duration,
+                repeat: Infinity,
+                ease: "linear"
+              }}
+            />
+            
+            {/* Use separate div for the after particles */}
+            <motion.div
+              className={`particle ${group.id}-after`}
+              style={{
+                position: 'absolute',
+                top: `${SPACING}px`,
+                height: `${group.extraSize}px`,
+                width: `${group.extraSize}px`,
+                background: 'transparent',
+                borderRadius: '50%'
+              }}
+              animate={{
+                y: [`0px`, `-${SPACING}px`]
+              }}
+              transition={{
+                duration: group.duration,
+                repeat: Infinity,
+                ease: "linear"
+              }}
+            />
+          </div>
+        ))}
+      </div>
     </div>
-  )
+  );
 }
