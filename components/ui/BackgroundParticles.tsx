@@ -10,6 +10,7 @@ interface ParticleGroup {
   duration: number;
   extraParticles?: number;
   extraSize?: number;
+  color?: string;
 }
 
 // Constants
@@ -29,14 +30,14 @@ export function BackgroundParticles() {
   const shadowsRef = useRef<Record<string, string>>({});
   
   // Function to generate random particle shadows with a limit
-  const generateParticleShadows = (count: number): string => {
+  const generateParticleShadows = (count: number, color: string = '#fff'): string => {
     const actualCount = Math.min(count, MAX_SHADOWS_PER_GROUP);
-    let shadows = '0px 0px #fff';
+    let shadows = `0px 0px ${color}`;
     
     for (let i = 0; i < actualCount; i++) {
       const x = Math.floor(Math.random() * SPACING);
       const y = Math.floor(Math.random() * SPACING);
-      shadows += `, ${x}px ${y}px #fff`;
+      shadows += `, ${x}px ${y}px ${color}`;
     }
     
     return shadows;
@@ -45,7 +46,7 @@ export function BackgroundParticles() {
   // Define our particle groups
   const particleGroups: ParticleGroup[] = [
     { id: 'particle-1', count: 450, size: 2, duration: ANIMATION_TIMES.time1, extraParticles: 400, extraSize: 2 },
-    { id: 'particle-2', count: 350, size: 2, duration: ANIMATION_TIMES.time2, extraParticles: 300, extraSize: 3 },
+    { id: 'particle-2', count: 350, size: 2, duration: ANIMATION_TIMES.time2, extraParticles: 300, extraSize: 3, color: 'hsl(180, 100%, 80%)' },
     { id: 'particle-3', count: 400, size: 3, duration: ANIMATION_TIMES.time3, extraParticles: 500, extraSize: 3 },
     { id: 'particle-4', count: 450, size: 1, duration: ANIMATION_TIMES.time4, extraParticles: 350, extraSize: 1 }
   ];
@@ -56,8 +57,9 @@ export function BackgroundParticles() {
     // Generate all the particle shadows once
     particleGroups.forEach(group => {
       // Create shadow strings and store in style elements
-      const mainShadow = generateParticleShadows(group.count);
-      const afterShadow = generateParticleShadows(group.extraParticles || 0);
+      const color = group.color || '#fff';
+      const mainShadow = generateParticleShadows(group.count, color);
+      const afterShadow = generateParticleShadows(group.extraParticles || 0, color);
       
       // Create and append style elements for each particle group
       const styleElement = document.createElement('style');
