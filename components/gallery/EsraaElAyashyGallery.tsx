@@ -556,27 +556,17 @@ export function ModernDarkArtGalleryComponent() {
   const [isLoading, setIsLoading] = useState(true)
   const [direction, setDirection] = useState(0);
   const [loadedItems, setLoadedItems] = useState<Set<string>>(new Set())
-  const [itemsToShow, setItemsToShow] = useState(12); // Show fewer items initially
-  const [hasMore, setHasMore] = useState(true);
   
   // Memoize filtered items to prevent unnecessary recalculation
   const filteredItems = useMemo(() => {
     return sortedItems.filter(item => item.category === filter)
   }, [filter])
 
+  // Update displayedItems to show all filtered items
   const displayedItems = useMemo(() => {
-    return filteredItems.slice(0, itemsToShow);
-  }, [filteredItems, itemsToShow]);
+    return filteredItems;
+  }, [filteredItems]);
 
-  const loadMoreItems = () => {
-    if (itemsToShow + 12 >= filteredItems.length) {
-      setItemsToShow(filteredItems.length);
-      setHasMore(false);
-    } else {
-      setItemsToShow(itemsToShow + 12);
-    }
-  };
-  
   const handlePrevious = useCallback(() => {
     setDirection(-1);
     setSelectedItem(prev => 
@@ -932,50 +922,7 @@ export function ModernDarkArtGalleryComponent() {
             </div>
           ))}
         </div>
-        {hasMore && (
-          <motion.div
-            className="flex justify-center mt-8 mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <motion.button
-              onClick={loadMoreItems}
-              className="relative overflow-hidden group px-8 py-4 rounded-xl text-white font-medium bg-gray-800 border border-purple-500/30"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="absolute inset-0 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="absolute -inset-1 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 rounded-xl blur-md opacity-0 group-hover:opacity-30 transition-opacity duration-300" />
-              <span className="relative z-10 flex items-center gap-2">
-                <span>Load More</span>
-                <motion.svg 
-                  xmlns="http://www.w3.org/2000/svg" 
-                  width="20" 
-                  height="20" 
-                  viewBox="0 0 24 24" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  strokeWidth="2" 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round"
-                  animate={{ 
-                    y: [0, -3, 0],
-                  }}
-                  transition={{
-                    duration: 1.5,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </motion.svg>
-              </span>
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300" />
-            </motion.button>
-          </motion.div>
-        )}
+        
         <Dialog open={selectedItem !== null} onOpenChange={() => setSelectedItem(null)}>
           <DialogContent className="max-w-[95vw] h-[90vh] bg-gray-900/95 border-none p-0 overflow-hidden backdrop-blur-lg">
             <AnimatePresence mode="wait">
