@@ -38,9 +38,9 @@ export function BackgroundParticles() {
     for (let i = 0; i < particleCount; i++) {
       const size = Math.random() * 8 + 2 // between 2 and 10
       const startPositionX = Math.random() * 100 // 0-100vw
-      const startPositionY = Math.random() * 10 + 100 // 100-110vh (below screen)
-      const duration = 28000 + Math.random() * 9000 // 28-37s
-      const delay = Math.random() * 37000 // 0-37s
+      const startPositionY = Math.random() * 10 + 95 // 100-110vh (below screen)
+      const duration = 28000 + Math.random() * 12000
+      const delay = Math.random() * 30000 // 0-30s
       const scaleDelay = Math.random() * 4000 // 0-4s
       
       newParticles.push({
