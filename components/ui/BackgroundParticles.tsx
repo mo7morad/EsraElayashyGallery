@@ -47,7 +47,7 @@ export function BackgroundParticles() {
   const particleGroups: ParticleGroup[] = [
     { id: 'particle-1', count: 450, size: 2, duration: ANIMATION_TIMES.time1, extraParticles: 400, extraSize: 2, color: 'hsl(60, 100%, 95%)' },
     { id: 'particle-2', count: 350, size: 2, duration: ANIMATION_TIMES.time2, extraParticles: 300, extraSize: 3, color: 'hsl(220, 100%, 85%)' },
-    { id: 'particle-3', count: 400, size: 3, duration: ANIMATION_TIMES.time3, extraParticles: 500, extraSize: 3, color: 'hsl(50, 100%, 80%)' },
+    { id: 'particle-3', count: 400, size: 3, duration: ANIMATION_TIMES.time3, extraParticles: 500, extraSize: 3, color: 'hsl(340, 100%, 90%)' },
     { id: 'particle-4', count: 450, size: 1, duration: ANIMATION_TIMES.time4, extraParticles: 350, extraSize: 1, color: 'hsl(200, 100%, 75%)' }
   ];
   
