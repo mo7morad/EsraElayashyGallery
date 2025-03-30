@@ -103,11 +103,11 @@ const Firefly = ({ index }: FireflyProps) => {
         animate={{
           rotate: 360,
           opacity: [0, 1, 0],
-          background: 'transparent',
+          background: '#FFD700',
           boxShadow: [
-            '0 0 0vw 0vw rgba(92, 225, 230, 0.6)',
-            '0 0 3vw 0.6vw rgba(92, 225, 230, 0.8)',
-            '0 0 0vw 0vw rgba(92, 225, 230, 0.6)'
+            '0 0 0vw 0vw #FFD700',
+            '0 0 2vw 0.4vw #FFD700',
+            '0 0 0vw 0vw #FFD700'
           ]
         }}
         transition={{
