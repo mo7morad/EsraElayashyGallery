@@ -3,16 +3,25 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 
-// Constants
-const FIREFLY_COUNT = 15; // Number of fireflies to create
+// Constants - increased count for more immersive effect
+const FIREFLY_COUNT = 25;
 
-interface FireflyProps {
-  index: number;
-}
+// Available color themes for the fireflies
+const GLOW_COLORS = [
+  { primary: '#E3F2FD', glow: '#42A5F5' }, // Soft blue
+  { primary: '#F3E5F5', glow: '#AB47BC' }, // Elegant purple
+  { primary: '#FFF8E1', glow: '#FFB300' }, // Warm amber
+  { primary: '#E0F7FA', glow: '#00ACC1' }, // Teal accent
+  { primary: '#E8F5E9', glow: '#66BB6A' }, // Subtle green
+];
 
 // Helper functions for random values
 const randomBetween = (min: number, max: number) => Math.random() * (max - min) + min;
 const randomSteps = () => Math.floor(Math.random() * 12) + 16;
+
+interface FireflyProps {
+  index: number;
+}
 
 interface Position {
   x: string;
@@ -22,30 +31,40 @@ interface Position {
 
 // Component for a single firefly
 const Firefly = ({ index }: FireflyProps) => {
-  // Use index to slightly vary each firefly's parameters
-  const baseRotationSpeed = 8 + (index % 5); // 8-12 seconds
+  // Select color theme based on index
+  const colorTheme = GLOW_COLORS[index % GLOW_COLORS.length];
+  
+  // Use index to create variations between fireflies
+  const baseRotationSpeed = 8 + (index % 5); 
   const rotationSpeed = randomBetween(baseRotationSpeed, baseRotationSpeed + 10);
   const flashDuration = randomBetween(5, 11) + (index * 0.3);
   const flashDelay = randomBetween(0.5, 8.5) - (index * 0.1) % 5;
   const moveDuration = randomBetween(150, 250) + (index * 5);
   
-  // Generate initial positions directly - no useState needed for this
+  // Vary firefly size slightly
+  const baseSize = 0.4 + (index % 3) * 0.08; // Between 0.4vw and 0.56vw
+  
+  // Generate positions with a more natural distribution
   const generatePositions = (): Position[] => {
     const positions: Position[] = [];
     const steps = randomSteps();
     
     for (let i = 0; i <= steps; i++) {
+      // Create more focused positions - more likely to be in center areas
+      const distanceFromCenter = Math.pow(Math.random(), 1.5); // Bias toward smaller values
+      const angle = Math.random() * Math.PI * 2; // Random angle
+      const distance = 50 * distanceFromCenter; // Max 50vw/vh from center
+      
       positions.push({
-        x: `${randomBetween(-50, 50)}vw`,
-        y: `${randomBetween(-50, 50)}vh`,
-        scale: randomBetween(0.25, 1)
+        x: `${Math.cos(angle) * distance}vw`,
+        y: `${Math.sin(angle) * distance}vh`,
+        scale: randomBetween(0.3, 1.2)
       });
     }
     
     return positions;
   };
 
-  // Generate positions once when component mounts
   const positions = generatePositions();
   
   return (
@@ -55,10 +74,11 @@ const Firefly = ({ index }: FireflyProps) => {
         position: 'fixed',
         left: '50%',
         top: '50%',
-        width: '0.4vw',
-        height: '0.4vw',
-        margin: '-0.2vw 0 0 9.8vw',
+        width: `${baseSize}vw`,
+        height: `${baseSize}vw`,
+        margin: `-${baseSize/2}vw 0 0 0`,
         pointerEvents: 'none',
+        zIndex: 0,
       }}
       initial={{ x: "0vw", y: "0vh" }}
       animate={{
@@ -68,13 +88,13 @@ const Firefly = ({ index }: FireflyProps) => {
       }}
       transition={{
         duration: moveDuration,
-        ease: "linear",
+        ease: "easeInOut",
         repeat: Infinity,
         repeatType: "mirror",
         times: positions.map((_, i) => i / (positions.length - 1))
       }}
     >
-      {/* Before element - drift animation */}
+      {/* Shadow element */}
       <motion.div
         style={{
           position: 'absolute',
@@ -82,7 +102,7 @@ const Firefly = ({ index }: FireflyProps) => {
           height: '100%',
           borderRadius: '50%',
           background: 'black',
-          opacity: 0.4,
+          opacity: 0.3,
           transformOrigin: '-10vw'
         }}
         animate={{ rotate: 360 }}
@@ -93,24 +113,25 @@ const Firefly = ({ index }: FireflyProps) => {
         }}
       />
       
-      {/* After element - drift and flash animations */}
+      {/* Glow element */}
       <motion.div
         style={{
           position: 'absolute',
           width: '100%',
           height: '100%',
           borderRadius: '50%',
-          background: 'white',
+          background: colorTheme.primary,
           transformOrigin: '-10vw'
         }}
         animate={{
           rotate: 360,
-          opacity: [0, 1, 0],
+          opacity: [0, 0.8, 0],
           boxShadow: [
-            '0 0 0vw 0vw #FFFF00',
-            '0 0 2vw 0.4vw #FFFF00',
-            '0 0 0vw 0vw #FFFF00'
-          ]
+            `0 0 0vw 0vw ${colorTheme.glow}`,
+            `0 0 2vw 0.5vw ${colorTheme.glow}`,
+            `0 0 0vw 0vw ${colorTheme.glow}`
+          ],
+          scale: [0.8, 1, 0.8] // Subtle pulsing effect
         }}
         transition={{
           rotate: {
@@ -127,10 +148,16 @@ const Firefly = ({ index }: FireflyProps) => {
           },
           boxShadow: {
             duration: flashDuration,
-            ease: "easeInOut",
+            ease: "easeInOut", 
             repeat: Infinity,
             times: [0, 0.05, 1],
             delay: flashDelay
+          },
+          scale: {
+            duration: flashDuration / 2,
+            ease: "easeInOut",
+            repeat: Infinity,
+            repeatType: "reverse"
           }
         }}
       />
