@@ -1,7 +1,7 @@
-'use client';
+'use client'
 
-import { useEffect, useState, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState, useRef } from 'react'
+import { motion } from 'framer-motion'
 
 interface ParticleGroup {
   id: string;
@@ -17,7 +17,7 @@ const SPACING = 2560;
 const ANIMATION_TIMES = {
   time1: 75,
   time2: 120,
-  time3: 180,
+  time3: 180, 
   time4: 200
 };
 
@@ -27,16 +27,7 @@ const MAX_SHADOWS_PER_GROUP = 500;
 export function BackgroundParticles() {
   const [mounted, setMounted] = useState(false);
   const shadowsRef = useRef<Record<string, string>>({});
-
-  // Colors for star-like effect
-  const colors = [
-    'rgba(255, 255, 255, 0.9)',  // Bright white (stars)
-    'rgba(200, 220, 255, 0.8)',  // Soft white-blue
-    'rgba(173, 216, 230, 0.7)',  // Light ice-blue
-    'rgba(92, 225, 230, 0.8)',   // Cyan-blue glow
-    'rgba(135, 206, 250, 0.75)'  // Sky blue
-  ];
-
+  
   // Function to generate random particle shadows with a limit
   const generateParticleShadows = (count: number): string => {
     const actualCount = Math.min(count, MAX_SHADOWS_PER_GROUP);
@@ -45,13 +36,12 @@ export function BackgroundParticles() {
     for (let i = 0; i < actualCount; i++) {
       const x = Math.floor(Math.random() * SPACING);
       const y = Math.floor(Math.random() * SPACING);
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      shadows += `, ${x}px ${y}px ${color}`;
+      shadows += `, ${x}px ${y}px #fff`;
     }
     
     return shadows;
   };
-
+  
   // Define our particle groups
   const particleGroups: ParticleGroup[] = [
     { id: 'particle-1', count: 450, size: 2, duration: ANIMATION_TIMES.time1, extraParticles: 400, extraSize: 2 },
@@ -59,12 +49,13 @@ export function BackgroundParticles() {
     { id: 'particle-3', count: 400, size: 3, duration: ANIMATION_TIMES.time3, extraParticles: 500, extraSize: 3 },
     { id: 'particle-4', count: 450, size: 1, duration: ANIMATION_TIMES.time4, extraParticles: 350, extraSize: 1 }
   ];
-
+  
   useEffect(() => {
     setMounted(true);
     
     // Generate all the particle shadows once
     particleGroups.forEach(group => {
+      // Create shadow strings and store in style elements
       const mainShadow = generateParticleShadows(group.count);
       const afterShadow = generateParticleShadows(group.extraParticles || 0);
       
@@ -96,7 +87,7 @@ export function BackgroundParticles() {
       });
     };
   }, []);
-
+  
   if (!mounted) return null;
 
   return (
@@ -111,8 +102,7 @@ export function BackgroundParticles() {
                 width: `${group.size}px`,
                 background: 'transparent',
                 borderRadius: '50%',
-                position: 'absolute',
-                filter: 'blur(2px)' // Soft glow effect
+                position: 'absolute'
               }}
               animate={{
                 y: [`0px`, `-${SPACING}px`]
@@ -133,8 +123,7 @@ export function BackgroundParticles() {
                 height: `${group.extraSize}px`,
                 width: `${group.extraSize}px`,
                 background: 'transparent',
-                borderRadius: '50%',
-                filter: 'blur(2px)' // Soft glow effect
+                borderRadius: '50%'
               }}
               animate={{
                 y: [`0px`, `-${SPACING}px`]
