@@ -39,25 +39,23 @@ const Firefly = ({ index }: FireflyProps) => {
   const rotationSpeed = randomBetween(baseRotationSpeed, baseRotationSpeed + 10);
   const flashDuration = randomBetween(5, 11) + (index * 0.3);
   const flashDelay = randomBetween(0.5, 8.5) - (index * 0.1) % 5;
-  const moveDuration = randomBetween(150, 250) + (index * 5);
+  
+  // Slow down the movement speed by increasing duration
+  const moveDuration = randomBetween(250, 400) + (index * 10);
   
   // Vary firefly size slightly
   const baseSize = 0.4 + (index % 3) * 0.08; // Between 0.4vw and 0.56vw
   
-  // Generate positions with a more natural distribution
+  // Generate positions with completely random distribution across the screen
   const generatePositions = (): Position[] => {
     const positions: Position[] = [];
     const steps = randomSteps();
     
     for (let i = 0; i <= steps; i++) {
-      // Create more focused positions - more likely to be in center areas
-      const distanceFromCenter = Math.pow(Math.random(), 1.5); // Bias toward smaller values
-      const angle = Math.random() * Math.PI * 2; // Random angle
-      const distance = 50 * distanceFromCenter; // Max 50vw/vh from center
-      
+      // Use full random positions across the entire viewport
       positions.push({
-        x: `${Math.cos(angle) * distance}vw`,
-        y: `${Math.sin(angle) * distance}vh`,
+        x: `${randomBetween(-90, 90)}vw`, // Use full viewport width
+        y: `${randomBetween(-90, 90)}vh`, // Use full viewport height
         scale: randomBetween(0.3, 1.2)
       });
     }
@@ -66,6 +64,10 @@ const Firefly = ({ index }: FireflyProps) => {
   };
 
   const positions = generatePositions();
+  
+  // Initial position should also be random
+  const initialX = `${randomBetween(-90, 90)}vw`;
+  const initialY = `${randomBetween(-90, 90)}vh`;
   
   return (
     <motion.div
@@ -80,7 +82,7 @@ const Firefly = ({ index }: FireflyProps) => {
         pointerEvents: 'none',
         zIndex: 0,
       }}
-      initial={{ x: "0vw", y: "0vh" }}
+      initial={{ x: initialX, y: initialY }}
       animate={{
         x: positions.map(pos => pos.x),
         y: positions.map(pos => pos.y),
