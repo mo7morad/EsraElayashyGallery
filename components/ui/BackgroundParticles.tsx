@@ -24,11 +24,11 @@ export function BackgroundParticles() {
     const getParticleCount = () => {
       if (typeof window !== 'undefined') {
         const width = window.innerWidth;
-        if (width < 640) return 100; // Mobile
-        if (width < 1024) return 150; // Tablet
-        return 200; // Desktop
+        if (width < 640) return 55; // Mobile
+        if (width < 1024) return 90; // Tablet
+        return 90; // Desktop
       }
-      return 150; // Default fallback
+      return 70; // Default fallback
     };
     
     // Generate particles on mount
