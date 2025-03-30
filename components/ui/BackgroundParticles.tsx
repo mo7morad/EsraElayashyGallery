@@ -1,141 +1,112 @@
 'use client'
 
-import { useEffect, useState, useMemo, memo } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 
 interface Particle {
-  id: number;
-  size: number;
-  startPositionX: number;
-  startPositionY: number;
-  endX: number;
-  endY: number;
-  duration: number;
-  delay: number;
-  scaleDelay: number;
-  color: string;
+  id: number
+  size: number
+  startPositionX: number
+  startPositionY: number
+  duration: number
+  delay: number
+  scaleDelay: number
 }
 
-const ParticleItem = memo(({ particle }: { particle: Particle }) => (
-  <motion.div
-    className="absolute"
-    style={{
-      width: `${particle.size}px`,
-      height: `${particle.size}px`,
-      willChange: 'transform, opacity',
-    }}
-    initial={{ 
-      x: `${particle.startPositionX}vw`, 
-      y: `${particle.startPositionY}vh`,
-      opacity: 0.75
-    }}
-    animate={{ 
-      x: `${particle.endX}vw`,
-      y: `${particle.endY}vh`,
-      opacity: [0.5, 1, 0.5],
-    }}
-    transition={{
-      duration: particle.duration / 1000,
-      delay: particle.delay / 1000,
-      ease: 'easeInOut',
-      repeat: Infinity,
-    }}
-  >
-    <motion.div
-      className="w-full h-full rounded-full shadow-xl"
-      style={{
-        backgroundImage: `radial-gradient(
-          ${particle.color}, 
-          ${particle.color} 20%, 
-          rgba(255, 255, 255, 0) 80%)`,
-        mixBlendMode: 'screen',
-      }}
-      animate={{ 
-        scale: [0.5, 1.8, 0.5],
-        opacity: [1, 0.6, 1]
-      }}
-      transition={{
-        duration: 3,
-        delay: particle.scaleDelay / 1000,
-        repeat: Infinity,
-        ease: 'easeInOut'
-      }}
-    />
-  </motion.div>
-));
-
-ParticleItem.displayName = 'ParticleItem';
-
 export function BackgroundParticles() {
-  const [mounted, setMounted] = useState(false);
-  const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
-
-  const particles = useMemo(() => {
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-    const particleCount = isMobile ? 55 : 75; // Reduced from 65 for mobile
-    const colors = [
-      'hsl(190, 90%, 65%)',
-      'hsl(270, 70%, 72%)',
-      'hsl(330, 75%, 60%)',
-      'hsl(220, 80%, 55%)',
-      'hsl(260, 90%, 65%)'
-    ];
-
-    return Array.from({ length: particleCount }, (_, i) => {
-      const size = Math.random() * 5 + 2;
-      return {
-        id: i,
-        size,
-        startPositionX: Math.random() * 100,
-        startPositionY: Math.random() * 10 + 95,
-        endX: Math.random() * 100,
-        endY: -(Math.random() * 20),
-        duration: 35000 + Math.random() * 5000,
-        delay: Math.random() * 15000,
-        scaleDelay: Math.random() * 2500,
-        color: colors[Math.floor(Math.random() * colors.length)],
-      };
-    });
-  }, []);
+  const [particles, setParticles] = useState<Particle[]>([])
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    setMounted(true);
-
-    const updateWindowSize = () => {
-      setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    setMounted(true)
+    
+    // Responsive particle count based on screen width
+    const getParticleCount = () => {
+      if (typeof window !== 'undefined') {
+        const width = window.innerWidth;
+        if (width < 640) return 100; // Mobile
+        if (width < 1024) return 150; // Tablet
+        return 200; // Desktop
+      }
+      return 150; // Default fallback
     };
-    updateWindowSize();
-
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setIsReducedMotion(mediaQuery.matches);
-    mediaQuery.addEventListener('change', (e) => setIsReducedMotion(e.matches));
-
-    window.addEventListener('resize', updateWindowSize);
-
-    return () => {
-      window.removeEventListener('resize', updateWindowSize);
-      mediaQuery.removeEventListener('change', (e) => setIsReducedMotion(e.matches));
-    };
-  }, []);
-
-  const visibleParticles = useMemo(() => {
-    if (!mounted || windowSize.width === 0 || isReducedMotion) return [];
-    const scaleFactor = 
-      windowSize.width < 640 ? 0.4 : 
-      windowSize.width < 768 ? 0.6 : 
-      windowSize.width < 1024 ? 0.75 : 1;
-    return particles.filter((_, i) => i % Math.round(1 / scaleFactor) === 0);
-  }, [mounted, particles, windowSize, isReducedMotion]);
-
-  if (!mounted || isReducedMotion) return null;
+    
+    // Generate particles on mount
+    const particleCount = getParticleCount()
+    const newParticles: Particle[] = []
+    
+    for (let i = 0; i < particleCount; i++) {
+      const size = Math.random() * 8 + 2 // between 2 and 10
+      const startPositionX = Math.random() * 100 // 0-100vw
+      const startPositionY = Math.random() * 10 + 100 // 100-110vh (below screen)
+      const duration = 28000 + Math.random() * 9000 // 28-37s
+      const delay = Math.random() * 37000 // 0-37s
+      const scaleDelay = Math.random() * 4000 // 0-4s
+      
+      newParticles.push({
+        id: i,
+        size,
+        startPositionX,
+        startPositionY,
+        duration,
+        delay,
+        scaleDelay
+      })
+    }
+    
+    setParticles(newParticles)
+  }, [])
+  
+  if (!mounted) return null
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {visibleParticles.map((particle) => (
-        <ParticleItem key={particle.id} particle={particle} />
+      {particles.map((particle) => (
+        <motion.div
+          key={particle.id}
+          className="absolute"
+          style={{
+            width: `${particle.size}px`,
+            height: `${particle.size}px`,
+            transform: `translateY(-10vh)`,
+          }}
+          initial={{ 
+            x: `${particle.startPositionX}vw`, 
+            y: `${particle.startPositionY}vh` 
+          }}
+          animate={{ 
+            x: `${Math.random() * 100}vw`,
+            y: `-${particle.startPositionY + Math.random() * 30}vh` 
+          }}
+          transition={{
+            duration: particle.duration / 1000,
+            delay: particle.delay / 1000,
+            ease: "linear",
+            repeat: Infinity,
+          }}
+        >
+          <motion.div
+            className="w-full h-full rounded-full"
+            style={{
+              backgroundImage: `radial-gradient(
+                hsl(180, 100%, 80%), 
+                hsl(180, 100%, 80%) 10%, 
+                hsla(180, 100%, 80%, 0) 56%)`,
+              mixBlendMode: "screen",
+            }}
+            animate={{ 
+              scale: [0.4, 2.2, 0.4],
+              opacity: [1, 0.7, 1]
+            }}
+            transition={{
+              duration: 2,
+              delay: particle.scaleDelay / 1000,
+              repeat: Infinity,
+              ease: "linear"
+            }}
+          />
+        </motion.div>
       ))}
     </div>
-  );
+  )
 }
