@@ -30,11 +30,11 @@ export function BackgroundParticles() {
 
   // Colors for star-like effect
   const colors = [
-    'rgba(255, 255, 255, 1)',     // Pure bright white (stars)
-    'rgba(210, 230, 255, 0.95)',  // Brighter white-blue
-    'rgba(180, 225, 245, 0.9)',   // Enhanced ice-blue
-    'rgba(100, 235, 240, 0.95)',  // Brighter cyan-blue glow
-    'rgba(150, 215, 255, 0.9)'    // Enhanced sky blue
+    'rgba(255, 255, 255, 0.9)',  // Bright white (stars)
+    'rgba(200, 220, 255, 0.8)',  // Soft white-blue
+    'rgba(173, 216, 230, 0.7)',  // Light ice-blue
+    'rgba(92, 225, 230, 0.8)',   // Cyan-blue glow
+    'rgba(135, 206, 250, 0.75)'  // Sky blue
   ];
 
   // Function to generate random particle shadows with a limit
@@ -112,7 +112,7 @@ export function BackgroundParticles() {
                 background: 'transparent',
                 borderRadius: '50%',
                 position: 'absolute',
-                filter: 'blur(2px)' // Soft glow effector stronger glow effect
+                filter: 'blur(2px)' // Soft glow effect
               }}
               animate={{
                 y: [`0px`, `-${SPACING}px`]
@@ -134,7 +134,7 @@ export function BackgroundParticles() {
                 width: `${group.extraSize}px`,
                 background: 'transparent',
                 borderRadius: '50%',
-                filter: 'blur(2px)' // Soft glow effector stronger glow effect
+                filter: 'blur(2px)' // Soft glow effect
               }}
               animate={{
                 y: [`0px`, `-${SPACING}px`]
